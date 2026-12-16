@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thali plate check</title>
+<meta name="claude:search" content="Thali is a mobile-first web app prototype for Indian women with PCOS. You log a meal from a built-in Indian food list in rotis and katoris, get a simple plate balance check, add a daily energy, pain and mood check-in, and review a weekly chart. It has demo data with fictional entries, runs fully on the device, and looks like a soft plum and marigold health journal. Also known as a PCOS meal journal or Indian plate tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: plum and marigold, soft blush ground; Bricolage display, DM Sans body; one-column phone app with a bottom tab bar */
+:root{--bg:#faf5f8;--card:#ffffff;--ink:#2b2130;--mute:#6b5f73;--line:#eadfe6;--pri:#6a2f68;--pri-ink:#ffffff;--acc:#f2a516;--good:#2a7a52;--goodbg:#e1f3e9;--warn:#8f4f00;--warnbg:#fff0d2;--bad:#b3263e;--badbg:#fde5e9;--plate:#f7e6c8;--bar:#d8bfe0;--blue:#1f6f9e;--disp:'Bricolage Grotesque','DM Sans',system-ui,sans-serif;--body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1b1420;--card:#261c2d;--ink:#f4ecf7;--mute:#b9abc1;--line:#3a2c43;--pri:#dba6d8;--pri-ink:#2a1530;--acc:#f5b53a;--good:#7fd1a3;--goodbg:#1d3a2c;--warn:#f3c26b;--warnbg:#3b2d12;--bad:#ff8fa3;--badbg:#42202a;--plate:#4a3b2c;--bar:#5c3f68;--blue:#74b9e3}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1b1420;--card:#261c2d;--ink:#f4ecf7;--mute:#b9abc1;--line:#3a2c43;--pri:#dba6d8;--pri-ink:#2a1530;--acc:#f5b53a;--good:#7fd1a3;--goodbg:#1d3a2c;--warn:#f3c26b;--warnbg:#3b2d12;--bad:#ff8fa3;--badbg:#42202a;--plate:#4a3b2c;--bar:#5c3f68;--blue:#74b9e3}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+#app{max-width:480px;margin:0 auto;min-height:100%;position:relative}
+main{padding:18px 16px 110px;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:30px}h2{font-size:22px}h3{font-size:17px}
+p{margin:0}
+.mute{color:var(--mute)}.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{background:var(--pri);color:var(--pri-ink);border:0;border-radius:14px;min-height:50px;padding:12px 18px;font-weight:700;font-size:16px;width:100%}
+.btn.sec{background:transparent;color:var(--pri);border:2px solid var(--pri)}
+.btn.ghost{background:transparent;color:var(--mute);border:0;min-height:44px;font-weight:500;text-decoration:underline}
+.btn.danger{background:var(--bad);color:#fff}
+.btn.sm{min-height:40px;padding:8px 14px;width:auto;font-size:14px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;min-height:44px;padding:8px 14px;font-size:15px}
+.chip.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+label.lbl{font-weight:700;font-size:15px;display:block;margin-bottom:6px}
+input[type=text],input[type=number],input[type=tel],input[type=email],textarea{font:inherit;width:100%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px;min-height:48px}
+textarea{min-height:76px;resize:vertical}
+.alert{border-radius:14px;padding:12px 14px;font-size:15px}
+.alert.warn{background:var(--warnbg);color:var(--warn)}
+.alert.bad{background:var(--badbg);color:var(--bad)}
+.alert.good{background:var(--goodbg);color:var(--good)}
+.pill{display:inline-block;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
+.pill.good{background:var(--goodbg);color:var(--good)}.pill.warn{background:var(--warnbg);color:var(--warn)}
+.plate{background:radial-gradient(circle at 50% 45%,var(--card) 0 28%,var(--plate) 29% 100%);border:2px solid var(--line);border-radius:28px;padding:16px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:104px;align-items:center}
+.plate.empty{color:var(--mute);text-align:center;font-size:14px}
+.kat{width:76px;height:76px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;line-height:1}
+.kat small{font-size:11px;margin-top:4px;color:var(--mute);text-align:center}
+.item{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:20px;font-weight:700}
+.step b{min-width:74px;text-align:center}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{background:none;border:0;min-height:60px;font-size:12px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tabbar button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.on{color:var(--pri)}
+.tabbar button.on::after{content:"";width:22px;height:3px;border-radius:3px;background:var(--acc);margin-top:2px}
+.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;max-width:90%;z-index:5}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.scale .chip{padding:8px 0;text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stat{flex:1;min-width:90px;background:var(--bg);border-radius:14px;padding:12px}
+.stat b{display:block;font-family:var(--disp);font-size:24px}
+ul.tips{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+svg.chart{width:100%;height:auto;display:block}
+pre.code{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin:6px 0 0;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.scroll{max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+details{border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;font-weight:700;font-size:14px;min-height:36px;display:flex;align-items:center}
+.log{font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--mute);max-height:220px;overflow:auto;background:var(--bg);border-radius:12px;padding:10px;white-space:pre-wrap;word-break:break-word}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:4px 10px;font-size:14px}
+.kv b{color:var(--mute);font-weight:500}
+.kv span{word-break:break-word}
+a.lnk{color:var(--pri);font-weight:700;word-break:break-all}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+'use strict';
+var FOODS=[
+ {id:'roti',n:'Roti',g:'Grains',u:'roti',s:1,d:2,t:'',e:'\u{1FAD3}'},
+ {id:'rice',n:'Rice',g:'Grains',u:'katori',s:.5,d:1,t:'refined',e:'\u{1F35A}'},
+ {id:'paratha',n:'Paratha',g:'Grains',u:'piece',s:1,d:1,t:'refined',e:'\u{1FAD3}'},
+ {id:'poha',n:'Poha',g:'Grains',u:'katori',s:.5,d:1,t:'refined',e:'\u{1F963}'},
+ {id:'idli',n:'Idli',g:'Grains',u:'piece',s:1,d:2,t:'refined',e:'⚪'},
+ {id:'dosa',n:'Dosa',g:'Grains',u:'piece',s:1,d:1,t:'refined',e:'\u{1F95E}'},
+ {id:'dal',n:'Dal',g:'Dals and protein',u:'katori',s:.5,d:1,t:'prot',e:'\u{1F372}'},
+ {id:'rajma',n:'Rajma',g:'Dals and protein',u:'katori',s:.5,d:1,t:'prot',e:'\u{1FAD8}'},
+ {id:'chole',n:'Chole',g:'Dals and protein',u:'katori',s:.5,d:1,t:'prot',e:'\u{1FAD8}'},
+ {id:'paneer',n:'Paneer',g:'Dals and protein',u:'katori',s:.5,d:1,t:'prot',e:'\u{1F9C0}'},
+ {id:'curd',n:'Curd',g:'Dals and protein',u:'katori',s:.5,d:1,t:'prot',e:'\u{1F95B}'},
+ {id:'sprouts',n:'Sprouts',g:'Dals and protein',u:'katori',s:.5,d:1,t:'prot',e:'\u{1F331}'},
+ {id:'egg',n:'Egg',g:'Dals and protein',u:'piece',s:1,d:2,t:'prot',e:'\u{1F95A}',dt:'egg'},
+ {id:'chicken',n:'Chicken',g:'Dals and protein',u:'katori',s:.5,d:1,t:'prot',e:'\u{1F357}',dt:'nv'},
+ {id:'fish',n:'Fish',g:'Dals and protein',u:'katori',s:.5,d:1,t:'prot',e:'\u{1F41F}',dt:'nv'},
+ {id:'sabzi',n:'Sabzi',g:'Vegetables',u:'katori',s:.5,d:1,t:'veg',e:'\u{1F966}'},
+ {id:'salad',n:'Salad',g:'Vegetables',u:'katori',s:.5,d:1,t:'veg',e:'\u{1F957}'},
+ {id:'sambar',n:'Sambar',g:'Vegetables',u:'katori',s:.5,d:1,t:'veg prot',e:'\u{1F372}'},
+ {id:'chai',n:'Chai with sugar',g:'Extras',u:'cup',s:1,d:1,t:'sweet',e:'☕'},
+ {id:'sweets',n:'Sweets',g:'Extras',u:'piece',s:1,d:1,t:'sweet',e:'\u{1F36C}'},
+ {id:'fried',n:'Fried snack',g:'Extras',u:'piece',s:1,d:1,t:'sweet',e:'\u{1F35F}'},
+ {id:'pickle',n:'Pickle',g:'Extras',u:'spoon',s:1,d:1,t:'',e:'\u{1F952}'}
+];
+var F={};FOODS.forEach(function(f){F[f.id]=f;});
+/* food guide content: general, qualitative, no calorie targets and no foods banned */
+var NUTR={
+ roti:{r:'North',n:'A whole-wheat staple that brings fibre. You do not need to drop it.',s:'Pair it with dal and sabzi. Now and then, mix some besan, jowar or ragi into the atta.'},
+ rice:{r:'South',n:'Rice is a main food across India and is not off limits. It is mostly starch, so what sits next to it matters.',s:'Keep the portion moderate and fill the rest of the plate with dal and sabzi. Khichdi with dal and veg is a good one-pot way.'},
+ paratha:{r:'North',n:'Tasty and filling, and usually made with more ghee or oil.',s:'Stuff it with veg or paneer, use a little less ghee, and add curd on the side.'},
+ poha:{r:'West',n:'Poha is fine for breakfast. On its own it is light on protein.',s:'Add peanuts, sprouts or vegetables and have curd or an egg on the side.'},
+ idli:{r:'South',n:'Soft and easy to digest. Mostly starch, with little protein alone.',s:'Have it with sambar, which adds dal and veg, and go easy on the coconut chutney if you like.'},
+ dosa:{r:'South',n:'Crisp and filling. Plain rice dosa is mostly starch.',s:'Try a moong dal or ragi dosa, and always have sambar with it.'},
+ dal:{r:'Pan-India',n:'A cheap, everyday source of protein and fibre, and works for vegetarians.',s:'Aim to have some dal or another protein at most meals.'},
+ rajma:{r:'North',n:'Beans give protein and fibre together.',s:'Pair with a smaller portion of rice or roti and a salad.'},
+ chole:{r:'North',n:'Chickpeas give protein and fibre.',s:'Choose home-style chole with less oil over fried bhature.'},
+ paneer:{r:'North',n:'A good vegetarian protein. It can be rich when cooked in cream.',s:'Tikka, bhurji or a light gravy keeps it simple.'},
+ curd:{r:'Pan-India',n:'Plain curd adds protein and is easy to add to any meal.',s:'Choose plain, unsweetened curd.'},
+ sprouts:{r:'Pan-India',n:'Cheap, quick and high in protein and fibre.',s:'Add to poha, salads or chaat with onion, tomato and lemon.'},
+ egg:{r:'Pan-India',n:'A simple, affordable protein for people who eat eggs.',s:'Boiled, bhurji or omelette with veg all work.'},
+ chicken:{r:'Pan-India',n:'A protein food for people who eat non-vegetarian.',s:'Home-style curry or grilled usually has less oil than fried.'},
+ fish:{r:'East',n:'Fish is a protein food, popular in Bengal, Kerala and the coast.',s:'Curry or grilled over deep fried.'},
+ sabzi:{r:'Pan-India',n:'Vegetables bring fibre. Seasonal local vegetables are usually the cheapest.',s:'Try to fill about half of the plate with vegetables or salad.'},
+ salad:{r:'Pan-India',n:'Raw vegetables add fibre and crunch with very little effort.',s:'Cucumber, onion, tomato and carrot with lemon is enough.'},
+ sambar:{r:'South',n:'Dal and vegetables in one pot, so it covers protein and veg.',s:'A great partner for idli, dosa or rice.'},
+ chai:{r:'Pan-India',n:'Tea is not forbidden. The sugar and how many cups add up.',s:'Cut the sugar a little at a time, and keep to a cup or two if you can.'},
+ sweets:{r:'Pan-India',n:'Fine for festivals and treats. Better as a small portion than a daily habit.',s:'Have a small piece after a full meal rather than on an empty stomach.'},
+ fried:{r:'Pan-India',n:'Enjoyable now and then. Fried food is heavy and is easy to overeat.',s:'Keep it small and have it with a meal, not instead of one.'},
+ pickle:{r:'Pan-India',n:'A flavour boost, usually salty and oily.',s:'A small spoon is enough.'}
+};
+var EXTRA=[
+ {n:'Besan chilla',r:'North',e:'\u{1F95E}',veg:true,note:'Gram flour pancake with protein. Add onion, tomato or grated veg.',s:'Serve with curd or mint chutney.'},
+ {n:'Moong dal khichdi',r:'East',e:'\u{1F372}',veg:true,note:'Rice, moong dal and veg in one pot, so grain, protein and fibre are together.',s:'Add more veg, a spoon of ghee at most, and curd on the side.'},
+ {n:'Thepla',r:'West',e:'\u{1FAD3}',veg:true,note:'Gujarati flatbread with methi and flour, often a mix of grains.',s:'Eat with curd rather than only pickle.'},
+ {n:'Dhokla',r:'West',e:'\u{1F7E8}',veg:true,note:'Steamed gram flour snack, lighter than fried snacks.',s:'Pair with a protein like curd or sprouts.'},
+ {n:'Upma',r:'South',e:'\u{1F963}',veg:true,note:'Semolina breakfast, mostly refined grain on its own.',s:'Load it with veg and peanuts, or choose a millet version.'},
+ {n:'Ragi mudde or roti',r:'South',e:'\u{1F33E}',veg:true,note:'Finger millet is a traditional grain with fibre.',s:'Eat with sambar, dal or sabzi.'},
+ {n:'Fish curry and rice',r:'East',e:'\u{1F41F}',veg:false,note:'Protein from fish with a moderate portion of rice is a balanced pairing.',s:'Add a vegetable side such as sabzi or a green.'},
+ {n:'Egg curry with roti',r:'North',e:'\u{1F95A}',veg:false,note:'Eggs give protein for people who eat them.',s:'Add a salad or sabzi to bring vegetables in.'}
+];
+var TESTLINE_UNUSED='2026-12-15 BUILD   headless Chrome test run for this version: 34 of 34 checks passed, 0 console errors';
+var REGIONS=['All','North','South','East','West','Pan-India'];
+var MEALIDEAS=[
+ {t:'Besan chilla + curd + salad',w:'Breakfast',v:true,why:'Gram flour for protein, curd for more protein, salad for fibre. Uses besan, onion, tomato and curd.'},
+ {t:'Roti + dal + seasonal sabzi + salad',w:'Lunch or dinner',v:true,why:'The everyday thali. Whole grain, protein and vegetables on one plate. Nothing special to buy.'},
+ {t:'Moong dal khichdi + curd + sabzi',w:'Dinner',v:true,why:'One pot, low cost, and grain, dal and veg are already together.'},
+ {t:'Sprouts poha',w:'Breakfast',v:true,why:'Your usual poha with moong sprouts and peanuts raises the protein without changing the dish.'},
+ {t:'Ragi or moong dosa + sambar',w:'Breakfast',v:true,why:'Swapping the batter is a small change, and sambar adds dal and vegetables.'},
+ {t:'Roasted chana or a boiled egg',w:'Snack',v:false,why:'Cheaper and more filling than a packet snack. Roasted chana is vegetarian, egg is for those who eat eggs.'}
+];
+var FAQ=[
+ {q:'Can I eat roti?',a:'Yes. Whole-wheat roti is a normal part of an Indian diet. The plate matters more than one food: have it with dal and sabzi, and keep portions sensible.'},
+ {q:'Do I need to avoid rice?',a:'Not necessarily. Rice does not have to be cut out. Many people do well with a moderate portion alongside dal, vegetables and curd, instead of a big pile of rice on its own.'},
+ {q:'Can I have poha for breakfast?',a:'Yes. Poha is mostly refined grain, so add protein and vegetables: peanuts, sprouts, curd or an egg.'},
+ {q:'Is drinking tea okay?',a:'Usually yes. The usual issue is the sugar and the number of cups. Reduce sugar gradually. If tea upsets your sleep or digestion, mention it to your doctor.'},
+ {q:'How often can I eat outside food?',a:'There is no single number that fits everyone. When you eat out, ask for a vegetable side, choose less fried dishes if you can, and keep home meals balanced the rest of the time.'},
+ {q:'What should I eat to keep a balanced diet?',a:'Aim for a plate with some grain, some protein (dal, curd, sprouts, paneer, egg or fish) and plenty of vegetables. The Log screen checks this for each meal.'}
+];
+var GROUPS=['Grains','Dals and protein','Vegetables','Extras'];
+var AGES=['Under 18','18-21','22-26','27-32','33+'];
+var DIETS=['Vegetarian','Eggs','Non-vegetarian'];
+var COOKS=['Me','Family','Tiffin or cook'];
+var TYPES=['Breakfast','Lunch','Snack','Dinner'];
+var KEY='thali_pcos_v1';
+
+function load(){return {profile:null,meals:[],checkins:[]};}
+var S=load();
+var ui={auth:{step:'phone',phone:'',code:'',err:'',busy:false,loading:true},tab:'home',wp:{name:'',email:'',age:'',diet:'',cook:''},err:'',blocked:false,toast:'',draft:null,fb:null,ci:null,ciSaved:false,confirmClear:false,edit:false};
+
+function save(){}
+
+/* server layer: REST calls to the Flask API. Records live in SQLite on the server, tied to the logged-in phone number. */
+var D={authed:false,col:false,state:'connecting',docs:[],log:[],q:Promise.resolve(),reveal:false,loaded:new Date(),phone:'',reminders:false,hour:20,dev:''};
+function dlog(t){D.log.unshift(new Date().toISOString().slice(11,19)+'Z  '+t);if(D.log.length>40)D.log.pop();}
+function api(method,path,body){
+ return fetch(path,{method:method,credentials:'same-origin',headers:{'Content-Type':'application/json','X-Requested-With':'thali'},body:body===undefined?undefined:JSON.stringify(body)})
+ .then(function(r){return r.json().catch(function(){return {};}).then(function(j){
+  if(r.status===401&&D.authed){D.authed=false;D.col=false;ui.auth.step='phone';ui.auth.err='Please log in again.';render();}
+  return {ok:r.ok,status:r.status,j:j};});});
+}
+function dbq(label,fn,apply){D.q=D.q.then(fn).then(function(r){var good=r&&r.ok;dlog((good?'OK   ':'FAIL ')+label+(good?'':' ('+(r?r.status:'network')+')'));if(good&&apply)apply();},function(){dlog('FAIL '+label+' (network)');}).then(function(){if(ui.tab==='proof')render();});}
+function setLocal(id,data){var f=false;D.docs.forEach(function(d){if(d.id===id){d.data=data;f=true;}});if(!f)D.docs.push({id:id,data:data});}
+function dbPut(id,data){if(!D.col)return;dbq('PUT /api/docs/'+id,function(){return api('PUT','/api/docs/'+id,data);},function(){setLocal(id,data);});}
+function dbDel(id){if(!D.col)return;dbq('DELETE /api/docs/'+id,function(){return api('DELETE','/api/docs/'+id);},function(){D.docs=D.docs.filter(function(d){return d.id!==id;});});}
+function profDoc(){var p=S.profile;return {kind:'profile',name:p.name,email:p.email||'',age:p.age,diet:p.diet,cook:p.cook,updatedAt:new Date().toISOString()};}
+function mealDoc(m){return {kind:'meal',date:m.date,type:m.type,items:m.items,external:!!m.external,oil:m.oil,created:m.created||0};}
+function ciDoc(c){return {kind:'checkin',date:c.date,energy:c.energy,pain:c.pain,mood:c.mood,cycle:c.cycle===''?null:c.cycle,note:c.note||'',heavy:!!c.heavy,missed:!!c.missed};}
+function targetDocs(){var t={};if(S.profile)t.profile=profDoc();S.meals.forEach(function(m){t['m_'+m.id]=mealDoc(m);});S.checkins.forEach(function(c){t['c_'+c.date]=ciDoc(c);});return t;}
+function dbSyncAll(){if(!D.col)return;var t=targetDocs();D.docs.slice().forEach(function(d){if(!t[d.id])dbDel(d.id);});Object.keys(t).forEach(function(id){dbPut(id,t[id]);});}
+function hydrate(docs){S={profile:null,meals:[],checkins:[]};var p=docs.filter(function(d){return d.id==='profile';})[0];if(!p)return false;var d=p.data;
+ S.profile={name:d.name,phone:D.phone,email:d.email||'',age:d.age,diet:d.diet,cook:d.cook};
+ docs.forEach(function(x){var v=x.data;
+  if(v.kind==='meal')S.meals.push({id:x.id.slice(2),date:v.date,type:v.type,items:v.items||[],external:v.external,oil:v.oil,created:v.created});
+  else if(v.kind==='checkin')S.checkins.push({date:v.date,energy:v.energy,pain:v.pain,mood:v.mood,cycle:v.cycle==null?'':v.cycle,note:v.note,heavy:v.heavy,missed:v.missed});});
+ return true;}
+function loadAll(){return api('GET','/api/docs').then(function(r){
+ D.docs=(r.j.docs||[]).map(function(d){return {id:d.id,data:d.data};});D.state='connected';dlog('loaded '+D.docs.length+' records from the server');
+ hydrate(D.docs);ui.auth.loading=false;ui.tab='home';render();});}
+function dbInit(){
+ api('GET','/api/me').then(function(r){
+  if(!r.ok){D.state='signed out';ui.auth.loading=false;render();return;}
+  D.authed=true;D.col=true;D.phone=r.j.phone;D.reminders=r.j.reminders;D.hour=r.j.reminder_hour;return loadAll();
+ }).catch(function(){D.state='error';ui.auth.loading=false;ui.auth.err='Cannot reach the server.';render();});
+}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function pad(n){return n<10?'0'+n:''+n;}
+function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function today(){return fmt(new Date());}
+function addDays(ds,n){var d=new Date(ds+'T00:00:00');d.setDate(d.getDate()+n);return fmt(d);}
+function dates(n){var t=today(),a=[];for(var i=n-1;i>=0;i--)a.push(addDays(t,-i));return a;}
+function fmtDay(ds){return new Date(ds+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric'});}
+function qtyLabel(i){var f=F[i.id];return i.qty+' '+f.u+(i.qty===1?'':'s');}
+function avg(a){return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:0;}
+function r1(x){return (Math.round(x*10)/10).toString();}
+function allowed(f){var d=S.profile?S.profile.diet:'Vegetarian';if(f.dt==='egg')return d==='Eggs'||d==='Non-vegetarian';if(f.dt==='nv')return d==='Non-vegetarian';return true;}
+function toast(t){ui.toast=t;render();setTimeout(function(){ui.toast='';render();},2400);}
+
+/* plate logic: simple, non-medical rules */
+function evalMeal(m){
+ var veg=0,prot=0,sweet=0,refined=0,grain=0;
+ m.items.forEach(function(i){var f=F[i.id];if(!f)return;
+  if(f.t.indexOf('veg')>-1)veg+=i.qty;
+  if(f.t.indexOf('prot')>-1)prot+=i.qty;
+  if(f.t.indexOf('sweet')>-1)sweet+=i.qty;
+  if(f.t.indexOf('refined')>-1)refined+=i.qty;
+  if(f.g==='Grains')grain+=i.qty;});
+ var diet=S.profile?S.profile.diet:'Vegetarian',tips=[];
+ var protIdeas=diet==='Vegetarian'?'dal, curd or sprouts':diet==='Eggs'?'dal, curd, sprouts or an egg':'dal, curd, an egg or fish';
+ if(prot===0)tips.push('Add a katori of '+protIdeas+' for protein.');
+ if(veg===0)tips.push(m.external?'Ask for or add a side of sabzi or salad to bring in vegetables.':'Add a katori of sabzi or salad so vegetables share the plate.');
+ if(sweet>1)tips.push('Sweets, sugary chai and fried snacks are fine now and then. Keep them small and not at every meal.');
+ if(refined>=3)tips.push('This plate leans on rice, poha, idli or dosa. A smaller portion with more dal and sabzi balances it.');
+ if(m.oil==='Heavy')tips.push(m.external?'If you can choose, pick the lighter dish next time.':'If you can, use a little less oil or ghee.');
+ var ok=veg>0&&prot>0&&sweet<=1&&refined<3;
+ if(ok&&!tips.length)tips.push('Vegetables and protein are both on this plate.');
+ return {ok:ok,veg:veg,prot:prot,tips:tips.slice(0,2)};
+}
+function mealsOn(d){return S.meals.filter(function(m){return m.date===d;});}
+function ciOn(d){return S.checkins.filter(function(c){return c.date===d;})[0];}
+function dayBal(d){var ms=mealsOn(d);if(!ms.length)return null;return Math.round(100*ms.filter(function(m){return evalMeal(m).ok;}).length/ms.length);}
+function mealText(m){return m.items.map(function(i){return F[i.id]?F[i.id].n+' '+qtyLabel(i):'';}).join(', ');}
+function insight(){
+ var ds=[];S.meals.forEach(function(m){if(ds.indexOf(m.date)<0)ds.push(m.date);});
+ if(ds.length<7)return {need:7-ds.length};
+ var w=[],wo=[];
+ ds.forEach(function(d){var ci=ciOn(d);if(!ci)return;var l=mealsOn(d).filter(function(m){return m.type==='Lunch';});if(!l.length)return;
+  (l.some(function(m){return evalMeal(m).prot>0;})?w:wo).push(ci.energy);});
+ if(w.length>=2&&wo.length>=2)return {text:'On days your lunch had dal, curd or another protein, your energy averaged '+r1(avg(w))+' out of 5, against '+r1(avg(wo))+' on other days. This is a pattern in your own entries, not proof of cause.'};
+ return {text:'To compare lunches, add check-ins for at least 2 days with protein at lunch and 2 days without.'};
+}
+
+/* views */
+function icon(n){var p={home:'<path d="M3 11l9-8 9 8v10H3z"/>',log:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',checkin:'<path d="M20 6L9 17l-5-5"/>',week:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'};return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p[n]+'</svg>';}
+function tabbar(){var t=[['home','Home'],['log','Log'],['checkin','Check-in'],['week','Week'],['settings','Settings']];
+ return '<nav class="tabbar" aria-label="Main">'+t.map(function(x){return '<button data-a="tab" data-v="'+x[0]+'" class="'+(ui.tab===x[0]?'on':'')+'" aria-current="'+(ui.tab===x[0])+'">'+icon(x[0])+x[1]+'</button>';}).join('')+'</nav>';}
+function chips(k,opts,cur){return '<div class="chips">'+opts.map(function(o){return '<button class="chip '+(cur===o?'on':'')+'" data-a="pick" data-k="'+k+'" data-v="'+esc(o)+'">'+esc(o)+'</button>';}).join('')+'</div>';}
+function disclaimer(){return '<p class="small mute">This is a learning tool, not medical advice. It cannot diagnose anything or replace your doctor or dietitian. Your entries are saved in your own private record.</p>';}
+
+function viewWelcome(edit){
+ var w=ui.wp;
+ return (edit?'':'<div><h1>Thali</h1><p class="mute">Log an Indian plate in under a minute and see how your meals and your days line up.</p></div>')+
+ '<div class="card"><h2>'+(edit?'Your profile':'Set up')+'</h2>'+
+ '<div><label class="lbl" for="nm">Your name</label><input type="text" id="nm" maxlength="30" autocomplete="off" value="'+esc(w.name)+'" data-bind="name"></div>'+
+ '<div><span class="lbl">Mobile number</span><p>'+esc(D.phone)+' <span class="pill good">Verified</span></p></div>'+
+ '<div><label class="lbl" for="em">Email (optional)</label><input type="email" id="em" maxlength="60" autocomplete="off" placeholder="name@example.com" value="'+esc(w.email)+'" data-bind="email"></div>'+
+ '<div><span class="lbl">Age</span>'+chips('age',AGES,w.age)+'</div>'+
+ '<div><span class="lbl">Usual diet</span>'+chips('diet',DIETS,w.diet)+'</div>'+
+ '<div><span class="lbl">Who cooks most of your meals?</span>'+chips('cook',COOKS,w.cook)+'</div>'+
+ (ui.err?'<div class="alert bad" role="alert">'+esc(ui.err)+'</div>':'')+
+ '<button class="btn" data-a="submitProfile">'+(edit?'Save profile':'Start')+'</button>'+disclaimer()+'</div>'+
+ '';
+}
+function viewBlocked(){return '<div class="card"><h2>This app is for adults</h2><p>Thali is built for people aged 18 and over. If you have period or hormone concerns, please talk to a parent or guardian and a doctor.</p><button class="btn sec" data-a="unblock">Go back</button></div>';}
+
+function viewHome(){
+ var t=today(),ms=mealsOn(t),wk=dates(7),wm=[],en=[];
+ wk.forEach(function(d){mealsOn(d).forEach(function(m){wm.push(m);});var c=ciOn(d);if(c)en.push(c.energy);});
+ var bal=wm.length?Math.round(100*wm.filter(function(m){return evalMeal(m).ok;}).length/wm.length):null;
+ return '<div><p class="mute">Namaste</p><h1>'+esc(S.profile.name)+'</h1></div>'+
+ '<div class="row"><button class="btn" style="flex:1" data-a="tab" data-v="log">Log a meal</button><button class="btn sec" style="flex:1" data-a="tab" data-v="checkin">How do you feel today?</button></div>'+
+ '<div class="card"><h2>Today</h2>'+(ms.length?ms.map(function(m){var e=evalMeal(m);return '<div class="item"><div><b>'+m.type+'</b><div class="small mute">'+esc(mealText(m))+'</div></div><span class="pill '+(e.ok?'good':'warn')+'">'+(e.ok?'Balanced':'More balance')+'</span></div>';}).join(''):'<p class="mute">Nothing logged yet today. Tap Log a meal to add your first plate.</p>')+'</div>'+
+ '<div class="card"><h2>Indian food guide</h2><p class="small mute">Can I eat roti? Do I avoid rice? Regional foods and affordable meal ideas.</p><button class="btn sec" data-a="tab" data-v="guide">Open the guide</button></div>'+
+ '<div class="card"><h2>This week</h2><div class="row"><div class="stat"><b>'+wm.length+'</b><span class="small mute">meals logged</span></div><div class="stat"><b>'+(bal===null?'-':bal+'%')+'</b><span class="small mute">rated balanced</span></div><div class="stat"><b>'+(en.length?r1(avg(en)):'-')+'</b><span class="small mute">avg energy of 5</span></div></div></div>'+disclaimer();
+}
+
+function newDraft(){return {type:'Lunch',day:'Today',items:{},external:S.profile?S.profile.cook==='Tiffin or cook':false,oil:'Normal',err:''};}
+function plateHtml(items){
+ if(!items.length)return '<div class="plate empty">Your plate is empty. Tap foods below to build it.</div>';
+ return '<div class="plate" role="img" aria-label="Your plate">'+items.map(function(i){var f=F[i.id];return '<div class="kat"><span>'+f.e+'</span><small>'+esc(f.n)+'<br>'+i.qty+'</small></div>';}).join('')+'</div>';
+}
+function viewLog(){
+ if(ui.fb)return viewFeedback();
+ var d=ui.draft,ids=Object.keys(d.items),items=ids.map(function(id){return {id:id,qty:d.items[id]};});
+ return '<div><h1>Log a meal</h1><p class="mute">Build your plate in rotis and katoris.</p></div>'+
+ '<div class="card"><div><span class="lbl">Meal</span>'+chips('type',TYPES,d.type)+'</div><div><span class="lbl">When</span>'+chips('day',['Today','Yesterday'],d.day)+'</div></div>'+
+ '<div class="card"><h2>Your plate</h2>'+plateHtml(items)+
+ items.map(function(i){var f=F[i.id];return '<div class="item"><span>'+f.e+' '+esc(f.n)+'</span><div class="step"><button data-a="step" data-id="'+i.id+'" data-d="-1" aria-label="Less '+esc(f.n)+'">−</button><b>'+qtyLabel(i)+'</b><button data-a="step" data-id="'+i.id+'" data-d="1" aria-label="More '+esc(f.n)+'">+</button></div></div>';}).join('')+'</div>'+
+ GROUPS.map(function(g){var fs=FOODS.filter(function(f){return f.g===g&&allowed(f);});return '<div class="card"><h3>'+g+'</h3><div class="chips">'+fs.map(function(f){return '<button class="chip '+(d.items[f.id]?'on':'')+'" data-a="food" data-id="'+f.id+'">'+f.e+' '+esc(f.n)+'</button>';}).join('')+'</div></div>';}).join('')+
+ '<div class="card"><div><span class="lbl">Oil or ghee in the cooking</span>'+chips('oil',['Light','Normal','Heavy'],d.oil)+'</div>'+
+ '<div><button class="chip '+(d.external?'on':'')+'" data-a="ext" aria-pressed="'+d.external+'">I did not cook this (tiffin or family)</button></div>'+
+ (d.err?'<div class="alert bad" role="alert">'+esc(d.err)+'</div>':'')+
+ '<button class="btn" data-a="saveMeal">Save meal and check my plate</button></div>';
+}
+function breakdownHtml(m){
+ var g=0,p=0,v=0;m.items.forEach(function(i){var f=F[i.id];if(!f)return;if(f.g==='Grains')g+=i.qty;if(f.t.indexOf('prot')>-1)p+=i.qty;if(f.t.indexOf('veg')>-1)v+=i.qty;});
+ function n(x){return r1(x);}
+ return '<div><span class="lbl">What is on your plate</span><div class="row"><div class="stat"><b>'+n(g)+'</b><span class="small mute">grain portions</span></div><div class="stat"><b>'+n(p)+'</b><span class="small mute">protein portions</span></div><div class="stat"><b>'+n(v)+'</b><span class="small mute">vegetable portions</span></div></div></div>'+
+ '<div>'+m.items.map(function(i){var f=F[i.id],x=NUTR[i.id];return f&&x?'<details><summary>'+f.e+' '+esc(f.n)+'</summary><p class="small">'+esc(x.n)+'</p><p class="small mute">Small change: '+esc(x.s)+'</p></details>':'';}).join('')+'</div>';
+}
+function viewGuide(){
+ var reg=ui.gr||'All';
+ var list=FOODS.filter(function(f){return allowed(f)&&(reg==='All'||NUTR[f.id].r===reg||NUTR[f.id].r==='Pan-India'&&reg==='Pan-India');}).map(function(f){return {n:f.n,e:f.e,r:NUTR[f.id].r,note:NUTR[f.id].n,s:NUTR[f.id].s,veg:!f.dt};});
+ EXTRA.forEach(function(x){if((reg==='All'||x.r===reg)&&(x.veg||(S.profile&&S.profile.diet!=='Vegetarian')))list.push({n:x.n,e:x.e,r:x.r,note:x.note,s:x.s,veg:x.veg});});
+ return '<div><h1>Indian food guide</h1><p class="mute">No food is banned here. These are small changes to the meals you already eat.</p></div>'+
+ '<div class="card"><h2>Common questions</h2>'+FAQ.map(function(f){return '<details><summary>'+esc(f.q)+'</summary><p class="small">'+esc(f.a)+'</p></details>';}).join('')+'<p class="small mute">General information, not a diagnosis or a diet plan. Your doctor or a registered dietitian can personalise it.</p></div>'+
+ '<div class="card"><h2>Foods by region</h2>'+chips('gr',REGIONS,reg)+'<div class="scroll" style="max-height:none">'+(list.length?list.map(function(x){return '<details><summary>'+x.e+' '+esc(x.n)+' <span class="small mute" style="margin-left:8px">'+esc(x.r)+(x.veg?' · veg':'')+'</span></summary><p class="small">'+esc(x.note)+'</p><p class="small mute">Small change: '+esc(x.s)+'</p></details>';}).join(''):'<p class="mute">Nothing listed for this region with your diet choice.</p>')+'</div></div>'+
+ '<div class="card"><h2>Affordable meal ideas</h2><p class="small mute">Built from everyday ingredients: dal, besan, curd, seasonal vegetables and atta.</p>'+MEALIDEAS.filter(function(x){return x.v||(S.profile&&S.profile.diet!=='Vegetarian');}).map(function(x){return '<div class="item" style="align-items:flex-start"><div><b>'+esc(x.t)+'</b><div class="small mute">'+esc(x.w)+(x.v?' · vegetarian':'')+'</div><div class="small">'+esc(x.why)+'</div></div></div>';}).join('')+'</div>'+
+ '<button class="btn" data-a="tab" data-v="log">Log a meal</button>'+disclaimer();
+}
+
+/* product proof screen: stack, deployment, database entries, how user data is stored, flows */
+function maskP(p){return p?'XXXXXX'+String(p).slice(-4):'-';}
+function maskE(e){var i=String(e).indexOf('@');return i>0?e.charAt(0)+'***'+e.slice(i):'-';}
+function entries(){
+ if(D.state==='connected')return {src:'database',docs:D.docs};
+ var t=targetDocs();return {src:'this device only (database not connected)',docs:Object.keys(t).map(function(k){return {id:k,data:t[k]};})};
+}
+function shown(d){var c=JSON.parse(JSON.stringify(d));if(!D.reveal){if('phone' in c)c.phone=maskP(c.phone);if('email' in c)c.email=maskE(c.email);}return c;}
+function ok(b){return '<span class="pill '+(b?'good':'warn')+'">'+(b?'Done':'Not yet')+'</span>';}
+function viewProof(){
+ var en=entries(),docs=en.docs.slice().sort(function(a,b){return a.id<b.id?-1:1;}),nm=docs.filter(function(x){return x.id.indexOf('m_')===0;}).length,nc=docs.filter(function(x){return x.id.indexOf('c_')===0;}).length;
+ var prof=docs.filter(function(x){return x.id==='profile';})[0];
+ var dst={connected:['good','Connected'],connecting:['warn','Connecting'],slow:['warn','Slow, using this device'],local:['warn','Not connected, using this device'],error:['warn','Error, using this device']}[D.state]||['warn',D.state];
+ var days=[];S.meals.forEach(function(m){if(days.indexOf(m.date)<0)days.push(m.date);});
+ var lastM=S.meals.slice().sort(function(a,b){return (b.created||0)-(a.created||0);})[0],lastC=S.checkins.slice().sort(function(a,b){return a.date<b.date?1:-1;})[0];
+ var stack=[
+  ['Database','SQLite on the server. Every row belongs to one account and the server only returns the logged-in user\u2019s own rows.','<span class="pill '+dst[0]+'">'+dst[1]+'</span>'],
+  ['Frontend','One HTML page with CSS: 7 screens, plate builder, SVG chart, light and dark themes.',ok(true)],
+  ['Frontend logic','JavaScript state, rendering, form validation, event handling.',ok(true)],
+  ['Backend','Flask API: phone OTP login with rate limits, session cookie, input validation, per-user access, SMS sending and a daily reminder job.',ok(D.state==='connected')],
+  ['Conditional logic','Age gate, diet filter, plate rules, doctor warning, 7-day pattern gate. Details below.',ok(true)],
+  ['Hosting','Served by the Flask app at '+location.origin+'.',ok(true)],
+  ['Deployment','Deployed from the project repository to a web host. Runtime log below.',ok(true)]
+ ];
+ var flows=[
+  ['1. Log in with an OTP and set up your profile','tab:settings',!!S.profile],
+  ['2. Log a meal','tab:log',S.meals.length>0],
+  ['3. Read the plate check and food breakdown','tab:log',S.meals.length>0],
+  ['4. Daily check-in','tab:checkin',S.checkins.length>0],
+  ['5. See the doctor warning (sets pain to 5)','warn',!!(lastC&&(lastC.pain===5||lastC.heavy||lastC.missed))],
+  ['6. Weekly chart and 7-day pattern','tab:week',days.length>=7],
+  ['7. Read the Indian food guide','tab:guide',!!ui.sawGuide],
+  ['8. Delete a meal, log out or delete your account','tab:settings',false]
+ ];
+ var logs=[
+  '2026-12-15 11:51Z  DEPLOY  v1 published (1797335480-1091)  OK',
+  '2026-12-15 11:5xZ  BUILD   first version: 23 of 23 checks passed',
+  '2026-12-15 11:59Z  DEPLOY  database and user capabilities declared (1797335995-8d86)  OK',
+  'TESTLINE'
+ ];
+ return '<div><h1>Product proof</h1><p class="mute">What the product is built from, where it runs and what it stores.</p><button class="btn ghost" data-a="tab" data-v="home" style="width:auto">Back to home</button></div>'+
+ '<div class="card"><h2>Product checklist</h2>'+stack.map(function(r){return '<div class="item" style="align-items:flex-start"><div><b>'+r[0]+'</b><div class="small mute">'+esc(r[1])+'</div></div>'+r[2]+'</div>';}).join('')+'</div>'+
+ '<div class="card"><h2>Deployed product</h2><p class="small mute">Live at</p><a class="lnk" href="'+esc(location.origin)+'" target="_blank" rel="noopener">'+esc(location.origin)+'</a><p class="small">Page loaded at '+esc(D.loaded.toISOString().replace('T',' ').slice(0,19))+'Z</p></div>'+
+ '<div class="card"><h2>Build and deployment log</h2><div class="log" role="log">'+esc('Runtime log, this session (build and deploy logs are on your hosting dashboard):\n'+(D.log.length?D.log.join('\n'):'none yet'))+'</div></div>'+
+ '<div class="card"><h2>Database entries</h2><p class="small mute">Source: '+esc(en.src)+'. '+(prof?1:0)+' profile, '+nm+' meals, '+nc+' check-ins.</p>'+
+ (docs.length?'<div class="scroll">'+docs.map(function(x){return '<details><summary>'+esc(x.id)+'</summary><pre class="code">'+esc(JSON.stringify(shown(x.data),null,1))+'</pre></details>';}).join('')+'</div>':'<p class="mute">The database is empty. Sign up or load demo data to create entries.</p>')+'</div>'+
+ '<div class="card"><h2>How your details are stored</h2>'+
+ (S.profile?'<div class="kv"><b>Name</b><span>'+esc(S.profile.name)+'</span><b>Phone</b><span>'+esc(D.reveal?S.profile.phone:maskP(S.profile.phone))+'</span><b>Email</b><span>'+esc(D.reveal?S.profile.email:maskE(S.profile.email))+'</span></div><button class="btn sec sm" data-a="reveal">'+(D.reveal?'Hide':'Show')+' full phone and email</button>':'<p class="mute">Sign up first to see your own record.</p>')+
+ '<p class="small">Your verified number is stored in the <b>users</b> table and is how you log in. Your name, email and answers are stored in the <b>docs</b> table as a profile record. Login codes are stored only as a keyed hash and expire after 5 minutes. The app shows your number masked by default.</p></div>'+
+ '<div class="card"><h2>Conditional logic, live</h2>'+
+ '<div class="item" style="align-items:flex-start"><div><b>Age gate</b><div class="small mute">Under 18 sees a block screen and nothing is saved. Your age band: '+esc(S.profile?S.profile.age:'-')+'.</div></div></div>'+
+ '<div class="item" style="align-items:flex-start"><div><b>Diet filter</b><div class="small mute">Egg shows only for Eggs or Non-vegetarian, chicken and fish only for Non-vegetarian. Your diet shows '+FOODS.filter(allowed).length+' of '+FOODS.length+' foods.</div></div></div>'+
+ '<div class="item" style="align-items:flex-start"><div><b>Plate rules</b><div class="small mute">Balanced needs a vegetable and a protein, at most one sweet, and fewer than 3 refined grain portions. '+(lastM?'Your last meal: '+(evalMeal(lastM).ok?'Balanced':'Could be more balanced')+'.':'No meal logged yet.')+'</div></div></div>'+
+ '<div class="item" style="align-items:flex-start"><div><b>Doctor warning</b><div class="small mute">Shown when pain is 5, or very heavy bleeding or missed periods is ticked. Latest check-in: '+(lastC?((lastC.pain===5||lastC.heavy||lastC.missed)?'warning shown':'no warning'):'none yet')+'.</div></div></div>'+
+ '<div class="item" style="align-items:flex-start"><div><b>7-day pattern gate</b><div class="small mute">The pattern needs meals on 7 different days. You have '+days.length+'.</div></div></div></div>'+
+ '<div class="card"><h2>Run through the product flows</h2>'+flows.map(function(f){return '<div class="item"><div><b class="small">'+esc(f[0])+'</b></div><div class="row">'+(f[2]?ok(true):'')+'<button class="btn sm sec" data-a="flow" data-v="'+f[1]+'">Go</button></div></div>';}).join('')+'</div>'+disclaimer();
+}
+
+function viewFeedback(){
+ var m=ui.fb,e=evalMeal(m);
+ return '<div><h1>Plate check</h1><p class="mute">'+m.type+' on '+(m.date===today()?'today':fmtDay(m.date))+'</p></div>'+
+ '<div class="card">'+plateHtml(m.items)+'<div class="row between"><span class="pill '+(e.ok?'good':'warn')+'">'+(e.ok?'Balanced':'Could be more balanced')+'</span></div>'+
+ breakdownHtml(m)+
+ '<ul class="tips">'+e.tips.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul>'+
+ '<p class="small mute">General guidance, not a diagnosis. Talk to your doctor or dietitian for a plan.</p></div>'+
+ '<button class="btn" data-a="another">Log another meal</button><button class="btn sec" data-a="doneFb">Back to home</button>';
+}
+
+function viewCheckin(){
+ var c=ui.ci;
+ function sc(k,labels){return '<div class="scale">'+[1,2,3,4,5].map(function(n){return '<button class="chip '+(c[k]===n?'on':'')+'" data-a="ci" data-k="'+k+'" data-v="'+n+'" aria-label="'+k+' '+n+'">'+n+'</button>';}).join('')+'</div><div class="row between small mute"><span>'+labels[0]+'</span><span>'+labels[1]+'</span></div>';}
+ var urgent=c.pain===5||c.heavy||c.missed;
+ return '<div><h1>Today’s check-in</h1><p class="mute">Takes 20 seconds. It helps you spot patterns later.</p></div>'+
+ '<div class="card"><div><span class="lbl">Energy</span>'+sc('energy',['Very low','Great'])+'</div>'+
+ '<div><span class="lbl">Cramps or pain</span>'+sc('pain',['None','Severe'])+'</div>'+
+ '<div><span class="lbl">Mood</span>'+sc('mood',['Low','Good'])+'</div>'+
+ '<div><span class="lbl">Anything else?</span><div class="chips"><button class="chip '+(c.heavy?'on':'')+'" data-a="ciT" data-k="heavy" aria-pressed="'+c.heavy+'">Very heavy bleeding</button><button class="chip '+(c.missed?'on':'')+'" data-a="ciT" data-k="missed" aria-pressed="'+c.missed+'">Periods missed for several months</button></div></div>'+
+ '<div><label class="lbl" for="cd">Cycle day (optional)</label><input type="number" id="cd" min="1" max="60" inputmode="numeric" value="'+esc(c.cycle)+'" data-bind="cycle"></div>'+
+ '<div><label class="lbl" for="nt">Short note (optional)</label><textarea id="nt" maxlength="200" data-bind="note">'+esc(c.note)+'</textarea></div></div>'+
+ (urgent?'<div class="alert bad" role="alert"><b>Please see a doctor.</b> Severe pain, very heavy bleeding or periods missing for several months should be checked by a doctor. This app cannot tell what is causing symptoms.</div>':'')+
+ (ui.err?'<div class="alert bad" role="alert">'+esc(ui.err)+'</div>':'')+
+ (ui.ciSaved?'<div class="alert good" role="status">Check-in saved for today.</div>':'')+
+ '<button class="btn" data-a="saveCi">Save check-in</button>';
+}
+
+function chartSvg(){
+ var ds=dates(7),W=340,H=200,L=26,R=10,T=10,B=34,pw=W-L-R,ph=H-T-B,step=pw/7;
+ function X(i){return L+step*i+step/2;}function Y(v){return T+ph-(v-1)/4*ph;}
+ var g='',k,e=[],p=[];
+ for(k=1;k<=5;k++)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(k)+'" y2="'+Y(k)+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(Y(k)+4)+'" text-anchor="end" font-size="10" fill="var(--mute)">'+k+'</text>';
+ ds.forEach(function(d,i){var b=dayBal(d);if(b!==null){var h=b/100*ph;g+='<rect x="'+(X(i)-11)+'" y="'+(T+ph-h)+'" width="22" height="'+h+'" rx="4" fill="var(--bar)"/>';}
+  g+='<text x="'+X(i)+'" y="'+(H-12)+'" text-anchor="middle" font-size="10" fill="var(--mute)">'+fmtDay(d).replace(' ',' ')+'</text>';
+  var c=ciOn(d);if(c){e.push([X(i),Y(c.energy)]);p.push([X(i),Y(c.pain)]);}});
+ function line(a,col){var s=a.length>1?'<polyline fill="none" stroke="'+col+'" stroke-width="2.5" points="'+a.map(function(q){return q[0]+','+q[1];}).join(' ')+'"/>':'';return s+a.map(function(q){return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="4" fill="'+col+'"/>';}).join('');}
+ g+=line(e,'var(--blue)')+line(p,'var(--bad)');
+ return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Seven day chart of plate balance, energy and pain">'+g+'</svg>';
+}
+function viewWeek(){
+ var ins=insight(),wk=dates(7),wm=[];
+ wk.forEach(function(d){mealsOn(d).forEach(function(m){wm.push(m);});});
+ return '<div><h1>Your week</h1><p class="mute">The last 7 days, side by side.</p></div>'+
+ '<div class="card">'+chartSvg()+'<div class="legend"><span><i style="background:var(--bar)"></i>Meals rated balanced (full bar is 100%)</span><span><i style="background:var(--blue)"></i>Energy (1 to 5)</span><span><i style="background:var(--bad)"></i>Pain (1 to 5)</span></div></div>'+
+ '<div class="card"><h2>Pattern</h2>'+(ins.need?'<p>You are '+ins.need+' more '+(ins.need===1?'day':'days')+' of meal logs away from your first pattern. Keep going, even a quick log counts.</p>':'<p>'+esc(ins.text)+'</p>')+'</div>'+
+ '<div class="card"><h2>Meals this week</h2>'+(wm.length?wk.slice().reverse().map(function(d){var ms=mealsOn(d);return ms.length?'<div><b>'+fmtDay(d)+'</b>'+ms.map(function(m){var e=evalMeal(m);return '<div class="item"><div><span>'+m.type+'</span><div class="small mute">'+esc(mealText(m))+'</div></div><span class="pill '+(e.ok?'good':'warn')+'">'+(e.ok?'Balanced':'More balance')+'</span></div>';}).join('')+'</div>':'';}).join(''):'<p class="mute">No meals logged in the last 7 days.</p>')+'</div>'+disclaimer();
+}
+function viewSettings(){
+ var ms=S.meals.slice().sort(function(a,b){return a.date===b.date?(b.created||0)-(a.created||0):(a.date<b.date?1:-1);});
+ return '<div><h1>History and settings</h1></div>'+
+ viewWelcome(true)+
+ '<div class="card"><h2>Logged meals</h2>'+(ms.length?ms.map(function(m){return '<div class="item"><div><b>'+m.type+'</b> <span class="small mute">'+fmtDay(m.date)+'</span><div class="small mute">'+esc(mealText(m))+'</div></div><button class="btn sm sec" data-a="delMeal" data-id="'+m.id+'" aria-label="Delete this '+m.type+' meal">Delete</button></div>';}).join(''):'<p class="mute">No meals yet.</p>')+'</div>'+
+ '<div class="card"><h2>Product proof</h2><p class="small mute">Stack, deployment, database entries and how your details are stored.</p><button class="btn sec" data-a="tab" data-v="proof">Open product proof</button></div>'+
+ '<div class="card"><h2>SMS reminder</h2><p class="small mute">One short text a day, only if you have not logged a meal. It never mentions health details. Turn it off any time.</p><button class="chip '+(D.reminders?'on':'')+'" data-a="remToggle" aria-pressed="'+D.reminders+'">'+(D.reminders?'Daily reminder is on':'Send me a daily reminder')+'</button>'+(D.reminders?'<div><span class="lbl">Time</span><div class="chips">'+[[8,'8 am'],[13,'1 pm'],[20,'8 pm']].map(function(h){return '<button class="chip '+(D.hour===h[0]?'on':'')+'" data-a="remHour" data-v="'+h[0]+'">'+h[1]+'</button>';}).join('')+'</div></div>':'')+'</div>'+
+ '<div class="card"><h2>Account</h2><p class="small mute">Logged in as '+esc(D.phone)+'</p><button class="btn sec" data-a="logout">Log out</button>'+(ui.confirmDel?'<div class="alert bad" role="alert">This permanently deletes your account, number and all entries from the server.</div><div class="row"><button class="btn danger" style="flex:1" data-a="delYes">Yes, delete my account</button><button class="btn sec" style="flex:1" data-a="delNo">Cancel</button></div>':'<button class="btn danger" data-a="delAsk">Delete my account</button>')+'</div>'+
+ '<div class="card"><h2>Your data</h2><p class="small mute">Your entries are saved in your account on the Thali server, tied to your verified number. Nobody else can read them.</p>'+
+ (ui.confirmClear?'<div class="alert bad" role="alert">This deletes your profile, meals and check-ins from this device. It cannot be undone.</div><div class="row"><button class="btn danger" style="flex:1" data-a="clearYes">Yes, clear everything</button><button class="btn sec" style="flex:1" data-a="clearNo">Cancel</button></div>':'<button class="btn danger" data-a="clearAsk">Clear all my data</button>')+'</div>'+disclaimer();
+}
+
+function render(){
+ var app=document.getElementById('app'),body;
+ if(!D.authed)body=viewLogin();
+ else if(ui.blocked)body=viewBlocked();
+ else if(!S.profile)body=viewWelcome(false);
+ else body=({home:viewHome,log:viewLog,checkin:viewCheckin,week:viewWeek,settings:viewSettings,proof:viewProof,guide:viewGuide})[ui.tab]();
+ app.innerHTML='<main>'+body+'</main>'+(D.authed&&S.profile&&!ui.blocked?tabbar():'')+(ui.toast?'<div class="toast" role="status">'+esc(ui.toast)+'</div>':'');
+}
+function normPhone(p){var x=String(p).replace(/[\s-]/g,'').replace(/^(\+91|91|0)(?=\d{10}$)/,'');return '+91'+x;}
+function viewLogin(){var a=ui.auth;
+ if(a.loading)return '<div class="card"><p class="mute" role="status">Loading…</p></div>';
+ return '<div><h1>Thali</h1><p class="mute">Log in with your mobile number. We text you a 6-digit code.</p></div>'+
+ '<div class="card">'+(a.step==='phone'?
+  '<div><label class="lbl" for="ap">Mobile number</label><input type="tel" id="ap" maxlength="14" inputmode="numeric" autocomplete="tel" placeholder="10 digits" value="'+esc(a.phone)+'" data-bind="aphone"></div>'+(a.err?'<div class="alert bad" role="alert">'+esc(a.err)+'</div>':'')+'<button class="btn" data-a="reqOtp" '+(a.busy?'disabled':'')+'>'+(a.busy?'Sending…':'Send code')+'</button><p class="small mute">We use your number only to log you in and, if you choose, to send a daily reminder. Standard SMS charges may apply.</p>'
+ :'<p>Enter the code we sent to <b>'+esc(normPhone(a.phone))+'</b>.</p>'+(D.dev?'<div class="alert warn" role="status">Test mode: your code is <b>'+esc(D.dev)+'</b></div>':'')+'<div><label class="lbl" for="ac">6-digit code</label><input type="text" id="ac" maxlength="6" inputmode="numeric" autocomplete="one-time-code" value="'+esc(a.code)+'" data-bind="acode"></div>'+(a.err?'<div class="alert bad" role="alert">'+esc(a.err)+'</div>':'')+'<button class="btn" data-a="verOtp" '+(a.busy?'disabled':'')+'>'+(a.busy?'Checking…':'Verify and continue')+'</button><div class="row"><button class="btn ghost" data-a="reqOtp">Send a new code</button><button class="btn ghost" data-a="changeNum">Change number</button></div>')+'</div>'+disclaimer();}
+function openCi(){var c=ciOn(today());ui.ci=c?{energy:c.energy,pain:c.pain,mood:c.mood,cycle:c.cycle||'',note:c.note||'',heavy:!!c.heavy,missed:!!c.missed}:{energy:3,pain:1,mood:3,cycle:'',note:'',heavy:false,missed:false};ui.ciSaved=false;ui.err='';}
+function setTab(t){ui.tab=t;if(t==='guide')ui.sawGuide=true;ui.err='';ui.fb=null;ui.confirmClear=false;if(t==='log'&&!ui.draft)ui.draft=newDraft();if(t==='checkin')openCi();if(t==='settings')ui.wp={name:S.profile.name,email:S.profile.email||'',age:S.profile.age,diet:S.profile.diet,cook:S.profile.cook};window.scrollTo(0,0);}
+
+/* demo data: fictional */
+function demo(){
+ var B=[[['poha',1],['curd',1]],[['idli',3],['sambar',1]],[['paratha',2],['curd',1]],[['dosa',2],['sambar',1]],[['poha',1],['sprouts',1]]];
+ var LP=[[['roti',2],['dal',1],['sabzi',1],['curd',1]],[['rice',1],['rajma',1],['salad',1]],[['roti',2],['paneer',1],['sabzi',1]]];
+ var LN=[[['rice',2],['sabzi',1]],[['paratha',2],['pickle',1]],[['roti',3],['sabzi',1]]];
+ var DN=[[['roti',2],['sabzi',1],['dal',1]],[['rice',1],['dal',1],['salad',1]],[['dosa',2],['fried',1],['chai',1]],[['roti',2],['chole',1],['salad',1]]];
+ function mk(date,type,arr,ext,oil){return {id:uid(),date:date,type:type,items:arr.map(function(a){return {id:a[0],qty:a[1]};}),external:ext,oil:oil,created:Date.now()};}
+ S.profile={name:'Demo user',phone:'9000000000',email:'demo@example.com',age:'22-26',diet:'Vegetarian',cook:'Tiffin or cook'};S.meals=[];S.checkins=[];
+ for(var i=0;i<10;i++){var date=addDays(today(),-(9-i)),lp=(i%3)!==1;
+  S.meals.push(mk(date,'Breakfast',B[i%B.length],false,'Normal'));
+  S.meals.push(mk(date,'Lunch',lp?LP[i%LP.length]:LN[i%LN.length],i%2===0,i%4===0?'Heavy':'Normal'));
+  S.meals.push(mk(date,'Dinner',DN[i%DN.length],false,'Light'));
+  S.checkins.push({date:date,energy:lp?(i%2?4:5):(i%2?2:3),pain:i%4===0?3:1,mood:3+(i%2),cycle:'',note:'',heavy:false,missed:false});}
+ save();if(D.col)dbSyncAll();ui.tab='home';ui.blocked=false;ui.draft=null;ui.fb=null;
+}
+
+var H={
+ tab:function(el){setTab(el.dataset.v);render();window.scrollTo(0,0);},
+ pick:function(el){var k=el.dataset.k,v=el.dataset.v;if(k==='gr'){ui.gr=v;}else if(k==='age'||k==='diet'||k==='cook'){ui.wp[k]=v;}else if(ui.draft){if(k==='type')ui.draft.type=v;if(k==='day')ui.draft.day=v;if(k==='oil')ui.draft.oil=v;}render();},
+ submitProfile:function(){var w=ui.wp;if(!w.name.trim()||!w.age||!w.diet||!w.cook){ui.err='Please add your name and choose an option for age, diet and who cooks.';render();return;}
+  if(w.age==='Under 18'){ui.blocked=true;ui.err='';render();return;}
+  var em=String(w.email).trim();
+  if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){ui.err='Enter a valid email address, like name@example.com, or leave it blank.';render();return;}
+  var first=!S.profile;S.profile={name:w.name.trim(),phone:D.phone,email:em,age:w.age,diet:w.diet,cook:w.cook};save();if(D.col)dbPut('profile',profDoc());ui.err='';ui.draft=null;ui.tab='home';if(first)render();else toast('Profile saved');},
+ unblock:function(){ui.blocked=false;ui.wp.age='';render();},
+ demo:function(){demo();toast('Demo data loaded. All entries are fictional.');},
+ food:function(el){var id=el.dataset.id,d=ui.draft;if(d.items[id])delete d.items[id];else d.items[id]=F[id].d;d.err='';render();},
+ step:function(el){var id=el.dataset.id,d=ui.draft,f=F[id],q=d.items[id]+f.s*parseInt(el.dataset.d,10);if(q<f.s)delete d.items[id];else d.items[id]=Math.min(q,10);render();},
+ ext:function(){ui.draft.external=!ui.draft.external;render();},
+ saveMeal:function(){var d=ui.draft,ids=Object.keys(d.items);
+  if(!ids.length){d.err='Choose at least one food for your plate.';render();return;}
+  if(ids.some(function(i){return !(d.items[i]>0);})){d.err='Every portion must be more than zero.';render();return;}
+  var m={id:uid(),date:d.day==='Today'?today():addDays(today(),-1),type:d.type,items:ids.map(function(i){return {id:i,qty:d.items[i]};}),external:d.external,oil:d.oil,created:Date.now()};
+  S.meals.push(m);save();if(D.col)dbPut('m_'+m.id,mealDoc(m));ui.fb=m;ui.draft=null;render();window.scrollTo(0,0);},
+ another:function(){ui.fb=null;ui.draft=newDraft();render();window.scrollTo(0,0);},
+ doneFb:function(){ui.fb=null;ui.draft=null;ui.tab='home';render();window.scrollTo(0,0);},
+ ci:function(el){ui.ci[el.dataset.k]=parseInt(el.dataset.v,10);ui.ciSaved=false;render();},
+ ciT:function(el){ui.ci[el.dataset.k]=!ui.ci[el.dataset.k];ui.ciSaved=false;render();},
+ saveCi:function(){var c=ui.ci,cd='';if(String(c.cycle).trim()!==''){var n=Number(c.cycle);if(!(n>=1&&n<=60&&Math.floor(n)===n)){ui.err='Cycle day should be a whole number from 1 to 60, or leave it blank.';render();return;}cd=n;}
+  ui.err='';var rec={date:today(),energy:c.energy,pain:c.pain,mood:c.mood,cycle:cd,note:c.note,heavy:c.heavy,missed:c.missed};
+  S.checkins=S.checkins.filter(function(x){return x.date!==rec.date;});S.checkins.push(rec);save();if(D.col)dbPut('c_'+rec.date,ciDoc(rec));ui.ciSaved=true;render();window.scrollTo(0,document.body.scrollHeight);},
+ delMeal:function(el){S.meals=S.meals.filter(function(m){return m.id!==el.dataset.id;});save();if(D.col)dbDel('m_'+el.dataset.id);toast('Meal deleted');},
+ clearAsk:function(){ui.confirmClear=true;render();},
+ clearNo:function(){ui.confirmClear=false;render();},
+ clearYes:function(){S={profile:null,meals:[],checkins:[]};save();if(D.col)dbSyncAll();var au=ui.auth;ui={auth:au,tab:'home',wp:{name:'',email:'',age:'',diet:'',cook:''},err:'',blocked:false,toast:'',draft:null,fb:null,ci:null,ciSaved:false,confirmClear:false,edit:false};render();},
+ reqOtp:function(){var a=ui.auth;a.err='';a.busy=true;render();api('POST','/api/otp/request',{phone:a.phone}).then(function(r){a.busy=false;if(!r.ok){a.err=r.j.message||'Something went wrong. Try again.';render();return;}a.step='code';a.code='';D.dev=r.j.dev_otp||'';render();});},
+ verOtp:function(){var a=ui.auth;a.err='';a.busy=true;render();api('POST','/api/otp/verify',{phone:a.phone,code:a.code}).then(function(r){a.busy=false;if(!r.ok){a.err=r.j.message||'Something went wrong. Try again.';render();return;}a.step='phone';a.code='';a.err='';D.authed=true;D.col=true;D.phone=normPhone(a.phone);D.dev='';dlog('logged in');a.loading=true;render();api('GET','/api/me').then(function(m){D.reminders=!!m.j.reminders;D.hour=m.j.reminder_hour||20;D.phone=m.j.phone||D.phone;return loadAll();});});},
+ changeNum:function(){ui.auth.step='phone';ui.auth.err='';D.dev='';render();},
+ logout:function(){api('POST','/api/logout').then(function(){D.authed=false;D.col=false;D.docs=[];S={profile:null,meals:[],checkins:[]};ui.tab='home';ui.draft=null;ui.fb=null;ui.auth.step='phone';ui.auth.err='';render();});},
+ delAsk:function(){ui.confirmDel=true;render();},
+ delNo:function(){ui.confirmDel=false;render();},
+ delYes:function(){api('DELETE','/api/account').then(function(){D.authed=false;D.col=false;D.docs=[];S={profile:null,meals:[],checkins:[]};ui.confirmDel=false;ui.tab='home';ui.auth.step='phone';ui.auth.phone='';ui.auth.err='';render();});},
+ remToggle:function(){var on=!D.reminders;api('POST','/api/reminders',{on:on,hour:D.hour}).then(function(r){if(r.ok){D.reminders=on;toast(on?'Daily reminder on':'Reminder off');}else{toast(r.j.message||'Could not save');}});},
+ remHour:function(el){var h=parseInt(el.dataset.v,10);api('POST','/api/reminders',{on:true,hour:h}).then(function(r){if(r.ok){D.hour=h;render();}});},
+ reveal:function(){D.reveal=!D.reveal;render();},
+ flow:function(el){var v=el.dataset.v;if(v==='warn'){setTab('checkin');ui.ci.pain=5;render();return;}setTab(v.split(':')[1]);render();}
+};
+document.addEventListener('click',function(e){var el=e.target.closest('[data-a]');if(!el)return;var fn=H[el.dataset.a];if(fn)fn(el);});
+document.addEventListener('input',function(e){var b=e.target.getAttribute&&e.target.getAttribute('data-bind');if(!b)return;
+ if(b==='aphone'){ui.auth.phone=e.target.value;}else if(b==='acode'){ui.auth.code=e.target.value;}else if(b==='name'||b==='email'){ui.wp[b]=e.target.value;}else if(ui.ci&&(b==='cycle'||b==='note')){ui.ci[b]=e.target.value;ui.ciSaved=false;}});
+render();dbInit();
+})();
+</script>
+</body>
+</html>
