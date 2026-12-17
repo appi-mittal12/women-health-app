@@ -1,31 +1,44 @@
-# Thali: real login with SMS OTP and reminders
+# PeriodEase prototype
 
-Flask + SQLite backend, single-page frontend in `static/index.html`.
-
-## What is real
-- Phone OTP login: 6-digit code, stored only as a keyed hash, valid 5 minutes, 5 wrong tries, 3 codes per number and 10 per IP per 10 minutes, single use.
-- Sessions: signed HttpOnly cookie, 30 days, log out and delete-account endpoints.
-- Per-user records in SQLite; every query is filtered by the logged-in user.
-- Daily SMS reminder (opt-in) via `reminders.py`; the text never mentions health details.
-- Tests: `pip install -r requirements.txt pytest && pytest` (10 tests).
-
-## Run locally (no SMS cost)
+## Run it
+Double-click `start-windows.bat` (Windows) or `start-mac.command` (Mac), or type:
     pip install -r requirements.txt
-    SMS_PROVIDER=console DEV_SHOW_OTP=1 COOKIE_SECURE=0 python app.py
-Open http://127.0.0.1:5000. The OTP shows on screen and in the terminal.
+    python app.py
+Open http://localhost:5000
 
-## Go live (Render example)
-1. Push this folder to a GitHub repo.
-2. Render: New Web Service from the repo. Build `pip install -r requirements.txt`, start `gunicorn app:app`.
-3. Add a persistent disk mounted at `/var/data` and set `DB_PATH=/var/data/thali.db`. Without a disk the database resets on every deploy.
-4. Set the environment variables from `.env.example` (leave `DEV_SHOW_OTP` unset).
-5. SMS in India needs DLT registration. MSG91 walks you through registering your entity and two templates:
-   - OTP: `##VAR1##`  (the app sends the full sentence as VAR1) or your own wording
-   - Reminder: same
-   Put the template ids in `MSG91_OTP_TEMPLATE` and `MSG91_REMINDER_TEMPLATE`.
-6. Reminders: add a Render Cron Job running `python reminders.py` every hour (`0 * * * *`).
+To review reports, start with a token of your own and open http://localhost:5000/admin
 
-## Before real users
-- This stores phone numbers and health-adjacent data. Add a privacy policy and consent text (India's DPDP Act applies), keep the data in one region, and back up the database.
-- Keep the clinical guard rails from the case study: no diagnosis, no prescribing, doctor referral on warnings.
-- SMS cannot show app-style push notifications. For true push notifications, wrap this in a PWA or a mobile app with Firebase Cloud Messaging as a next step.
+    ADMIN_TOKEN=choose-a-secret python app.py          # macOS / Linux
+    set ADMIN_TOKEN=choose-a-secret && python app.py   # Windows cmd
+
+### Sign-in emails
+On your own computer the 6-digit code is printed in the terminal. To send real emails, set
+`SMTP_HOST`, `SMTP_PORT` (default 465), `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM`.
+Sign-in only confirms the email. It does not sync data between phones, and the server keeps no user list.
+Before public use, add a per-visitor request limit so the form cannot be used to send spam.
+
+Tests: `python test_app.py`
+
+## Parts
+- Frontend: `static/index.html` (HTML, CSS, JavaScript), `static/sw.js` for offline use
+- Backend: `app.py` (Flask REST API)
+- Database: SQLite, created on first run (`facilities`, `reports`)
+- Personal data stays in the browser. Only facility reports go to the server.
+
+## API
+| Method | Path | Use |
+| --- | --- | --- |
+| POST | /api/auth/request | Send a sign-in code |
+| POST | /api/auth/verify | Check the code |
+| GET | /api/facilities | List places |
+| POST | /api/reports | Report a problem |
+| GET | /api/admin/reports | See reports (token) |
+| PATCH | /api/admin/reports/<id> | Confirm or dismiss (token) |
+
+## Limits of this prototype
+- Places are invented samples. There is no real facility data or map search of its own.
+- Reminders appear only while the app is open. Real push notifications are not built.
+- The PIN locks the screen but does not encrypt data.
+- Medical text is general NHS-based information and needs review before real use.
+- Not hosted online and not tested with users.
+- "Add to Home Screen" works only once the app is hosted over HTTPS (or on localhost).

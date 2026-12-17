@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Report review</title><style>body{font:15px system-ui;max-width:640px;margin:24px auto;padding:0 16px}input,button{font:inherit;padding:8px}li{margin:12px 0}</style></head><body>
+<h1>Facility reports</h1><input id="t" type="password" placeholder="Admin token"> <button id="go">Load</button><p id="msg"></p><ul id="list"></ul>
+<script>
+const $=i=>document.getElementById(i), h=()=>({"X-Admin-Token":$("t").value,"Content-Type":"application/json"});
+async function load(){
+  const r=await fetch("/api/admin/reports",{headers:h()}); $("list").textContent="";
+  if(!r.ok){$("msg").textContent="Wrong token, or ADMIN_TOKEN is not set on the server.";return}
+  const rows=await r.json(); $("msg").textContent=rows.length?"":"No reports yet.";
+  for(const x of rows){const li=document.createElement("li");li.textContent=`${x.name}: ${x.reason} ${x.note||""} (${x.status}) `;
+    for(const s of ["confirmed","dismissed"]){const b=document.createElement("button");b.textContent=s==="confirmed"?"Confirm":"Dismiss";
+      b.onclick=async()=>{await fetch("/api/admin/reports/"+x.id,{method:"PATCH",headers:h(),body:JSON.stringify({status:s})});load()};li.append(b)}
+    $("list").append(li)}
+}
+$("go").onclick=load;
+</script></body></html>
