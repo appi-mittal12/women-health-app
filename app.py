@@ -10,9 +10,9 @@ phone with a passphrase the server never sees (see user_data below).
 """
 import os, re, hmac, uuid, datetime, hashlib, secrets
 from html import escape
-import jwt, psycopg, requests
-from psycopg.rows import dict_row
-from psycopg.types.json import Jsonb
+import jwt, requests
+# psycopg is imported lazily (see db() and the share route) so the app still starts on machines
+# where Windows Application Control blocks its DLL. Pages that need the database will then fail, the UI will not.
 from flask import Flask, g, jsonify, request, send_from_directory, abort, Response
 from articles import ARTICLES, CATS
 import calc
@@ -54,6 +54,8 @@ def create_app(database_url=None):
     # ---------- database (Supabase Postgres) ----------
     def db():
         if "db" not in g:
+            import psycopg
+            from psycopg.rows import dict_row
             if not app.config["DB"]:
                 raise RuntimeError("DATABASE_URL is not set.")
             # prepare_threshold=None: Supabase's transaction pooler does not support prepared statements.
@@ -237,7 +239,7 @@ def create_app(database_url=None):
         token, key = secrets.token_urlsafe(9), secrets.token_urlsafe(16)
         db().execute("DELETE FROM shares WHERE created < now() - interval '30 days'")
         db().execute("INSERT INTO shares(token,payload,key_hash,user_id) VALUES(%s,%s,%s,%s)",
-                     (token, Jsonb(out), digest(key), u["id"] if u else None))
+                     (token, __import__("psycopg.types.json", fromlist=["Jsonb"]).Jsonb(out), digest(key), u["id"] if u else None))
         db().commit()
         return jsonify(token=token, revoke_key=key, url="/p/" + token), 201
 
