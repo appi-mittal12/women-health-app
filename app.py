@@ -69,7 +69,7 @@ def create_app(database_url=None):
     def headers(resp):
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
         resp.headers.setdefault("Referrer-Policy", "no-referrer")
-        resp.headers.setdefault("X-Frame-Options", "DENY")
+        resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
         resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         if production: resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
         if request.path in ("/", "/sw.js", "/admin") or request.path.startswith("/api/"):

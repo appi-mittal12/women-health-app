@@ -218,7 +218,7 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(self.c.get("/healthz").get_json(), {"ok": True})
         h = self.c.get("/").headers
         self.assertEqual(h["X-Content-Type-Options"], "nosniff")
-        self.assertEqual(h["X-Frame-Options"], "DENY")
+        self.assertEqual(h["X-Frame-Options"], "SAMEORIGIN")
 
     def test_production_refuses_to_start_without_supabase_settings(self):
         keys = ("PERIODEASE_ENV", "DATABASE_URL", "SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY")
