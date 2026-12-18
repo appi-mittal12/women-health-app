@@ -1,0 +1,7 @@
+__pycache__
+*.db
+*.png.bak
+.env
+test_app.py
+*.command
+*.bat

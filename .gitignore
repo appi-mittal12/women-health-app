@@ -1,0 +1,26 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Local databases and test leftovers (the app now uses Supabase)
+*.db
+*.sqlite3
+
+# Vercel / Supabase CLI local state
+.vercel/
+supabase/.temp/
+supabase/.branches/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,16 +1,30 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Report review</title><style>body{font:15px system-ui;max-width:640px;margin:24px auto;padding:0 16px}input,button{font:inherit;padding:8px}li{margin:12px 0}</style></head><body>
-<h1>Facility reports</h1><input id="t" type="password" placeholder="Admin token"> <button id="go">Load</button><p id="msg"></p><ul id="list"></ul>
+<h1>Facility reports</h1>
+<div id="login">
+  <p>Sign in with an admin account.</p>
+  <p><input id="email" type="email" placeholder="you@example.com" autocomplete="email"></p>
+  <p><input id="pw" type="password" placeholder="Password" autocomplete="current-password"> <button id="go">Sign in</button></p>
+</div>
+<p id="msg" role="status"></p><ul id="list"></ul>
 <script>
-const $=i=>document.getElementById(i), h=()=>({"X-Admin-Token":$("t").value,"Content-Type":"application/json"});
+// The access token lives only in this page's memory, so closing the tab signs you out.
+const $=i=>document.getElementById(i);let cfg=null,tok="";
+const sb=(p,b)=>fetch(cfg.url+"/auth/v1"+p,{method:"POST",headers:{"Content-Type":"application/json",apikey:cfg.anon_key},body:JSON.stringify(b)});
+const h=()=>({Authorization:"Bearer "+tok,"Content-Type":"application/json"});
+fetch("/api/config").then(r=>r.json()).then(c=>{cfg=c;if(!c.auth)$("msg").textContent="Sign-in is not set up on this server (SUPABASE_URL and SUPABASE_ANON_KEY).";}).catch(()=>{$("msg").textContent="Could not reach the server."});
+$("go").onclick=async()=>{if(!cfg||!cfg.auth)return;$("msg").textContent="Signing in…";
+  const r=await sb("/token?grant_type=password",{email:$("email").value.trim().toLowerCase(),password:$("pw").value});
+  if(!r.ok){$("msg").textContent="Wrong email or password.";return}
+  tok=(await r.json()).access_token;$("login").hidden=true;$("msg").textContent="";load()};
 async function load(){
-  const r=await fetch("/api/admin/reports",{headers:h()}); $("list").textContent="";
-  if(!r.ok){$("msg").textContent="Wrong token, or ADMIN_TOKEN is not set on the server.";return}
-  const rows=await r.json(); $("msg").textContent=rows.length?"":"No reports yet.";
+  const r=await fetch("/api/admin/reports",{headers:h()});$("list").textContent="";
+  if(r.status===403){$("msg").textContent="This account is not an admin.";return}
+  if(!r.ok){$("msg").textContent="Your sign-in ended. Reload the page and sign in again.";return}
+  const rows=await r.json();$("msg").textContent=rows.length?"":"No reports yet.";
   for(const x of rows){const li=document.createElement("li");li.textContent=`${x.name}: ${x.reason} ${x.note||""} (${x.status}) `;
     for(const s of ["confirmed","dismissed"]){const b=document.createElement("button");b.textContent=s==="confirmed"?"Confirm":"Dismiss";
       b.onclick=async()=>{await fetch("/api/admin/reports/"+x.id,{method:"PATCH",headers:h(),body:JSON.stringify({status:s})});load()};li.append(b)}
     $("list").append(li)}
 }
-$("go").onclick=load;
 </script></body></html>

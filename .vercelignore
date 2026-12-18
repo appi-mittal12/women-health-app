@@ -1,0 +1,11 @@
+standalone
+test_app.py
+supabase
+Dockerfile
+docker-compose.yml
+Procfile
+start-mac.command
+start-windows.bat
+*.md
+__pycache__
+.env

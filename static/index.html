@@ -1,10 +1,61 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+/* iPhone device frame: on desktop-size screens the app is shown inside an iPhone (bezel, dynamic island, status bar,
+   home indicator). The app itself runs in an iframe sized exactly 390x844. Add ?bare to the URL to skip the frame.
+   On real phones and small windows nothing changes. */
+(function(){
+  if (window.top !== window.self) { document.documentElement.classList.add('framed'); return; }
+  var MQ = '(min-width:700px) and (min-height:560px)';
+  if (!window.matchMedia(MQ).matches || /[?&]bare\b/.test(location.search)) return;
+  window.__PE_SHELL = true;
+  window.addEventListener('error', function(e){ if (e.error === 'pe-shell' || e.message === 'Uncaught pe-shell') e.preventDefault(); });
+  var css = ':host{all:initial;position:fixed;inset:0;z-index:2147483647;display:block}'
+  + '*{box-sizing:border-box}.wrap{position:absolute;inset:0;overflow:hidden;font-family:system-ui,sans-serif;'
+  + 'background:radial-gradient(circle at 20% 10%,#fde5f8,transparent 45%),radial-gradient(circle at 85% 90%,#e8ecff,transparent 50%),#efeaf6}'
+  + '.stage{position:absolute;left:50%;top:50%;width:418px;height:872px;margin:-436px 0 0 -209px;transform:scale(var(--s,1))}'
+  + '.phone{position:relative;width:418px;height:872px;border-radius:69px;background:#0d0d10;padding:14px;'
+  + 'box-shadow:0 0 0 2px #3a3a42,0 0 0 4px #1a1a1f,inset 0 0 0 2px #2a2a30,0 40px 80px -20px #2f2d7366,0 20px 40px -10px #0006}'
+  + '.key{position:absolute;width:4px;background:#2a2a30;border-radius:2px}.k1{left:-6px;top:128px;height:30px}.k2{left:-6px;top:188px;height:58px}.k3{left:-6px;top:258px;height:58px}.k4{right:-6px;top:210px;height:92px}'
+  + '.screen{position:relative;width:390px;height:844px;border-radius:55px;overflow:hidden;background:#fff;isolation:isolate}'
+  + 'iframe{display:block;width:390px;height:844px;border:0;background:#fff}'
+  + '.island{position:absolute;top:11px;left:50%;width:126px;height:37px;margin-left:-63px;border-radius:20px;background:#000;z-index:5;pointer-events:none}'
+  + '.island::after{content:"";position:absolute;right:20px;top:12px;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2b3350,#0b0e1a 60%)}'
+  + '.sb{position:absolute;top:0;left:0;right:0;height:54px;z-index:4;pointer-events:none;display:flex;justify-content:space-between;align-items:center;padding:6px 34px 0 48px;color:#111;font:600 16px/1 -apple-system,"SF Pro Text",system-ui,sans-serif}'
+  + '.sb .r{display:flex;gap:6px;align-items:center}.sb svg{display:block}'
+  + '.home{position:absolute;bottom:8px;left:50%;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:#111;z-index:5;pointer-events:none;opacity:.9}'
+  + '.rim{position:absolute;inset:0;border-radius:55px;box-shadow:inset 0 0 0 1px #0002;pointer-events:none;z-index:6}';
+  var html = '<style>' + css + '</style><div class="wrap"><div class="stage" id="stage"><div class="phone">'
+  + '<i class="key k1"></i><i class="key k2"></i><i class="key k3"></i><i class="key k4"></i>'
+  + '<div class="screen"><iframe id="f" title="PeriodEase" allow="clipboard-write; microphone; geolocation; notifications; fullscreen"></iframe>'
+  + '<div class="sb"><span id="t">9:41</span><span class="r">'
+  + '<svg width="18" height="12" viewBox="0 0 18 12" fill="#111"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>'
+  + '<svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 14 0"/><path d="M4.2 7a6 6 0 0 1 8.6 0"/><circle cx="8.5" cy="10" r="1" fill="#111" stroke="none"/></svg>'
+  + '<svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="22" height="12" rx="3.5" stroke="#111" opacity=".4"/><rect x="2" y="2" width="19" height="9" rx="2.2" fill="#111"/><path d="M24.5 4.5v4c.9-.3 1.5-1.1 1.5-2s-.6-1.7-1.5-2z" fill="#111" opacity=".5"/></svg>'
+  + '</span></div><div class="island"></div><div class="home"></div><div class="rim"></div></div></div></div></div>';
+  function mount(){
+    var host = document.createElement('div');
+    var root = host.attachShadow({mode:'open'});
+    root.innerHTML = html;
+    document.documentElement.appendChild(host);
+    document.documentElement.style.overflow = 'hidden';
+    root.getElementById('f').src = location.pathname + location.search + location.hash;
+    var stage = root.getElementById('stage'), clock = root.getElementById('t');
+    function fit(){ stage.style.setProperty('--s', Math.min(1, (innerHeight - 24) / 872, (innerWidth - 24) / 418)); }
+    function tick(){ var d = new Date(); clock.textContent = (d.getHours() % 12 || 12) + ':' + ('0' + d.getMinutes()).slice(-2); }
+    fit(); tick(); setInterval(tick, 15000); addEventListener('resize', fit);
+    var mq = window.matchMedia(MQ);
+    (mq.addEventListener ? mq.addEventListener.bind(mq, 'change') : mq.addListener.bind(mq))(function(e){ if (!e.matches) location.reload(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+})();
+</script>
+
 <title>PeriodEase prototype</title>
 <meta name="theme-color" content="#ffffff">
-<meta name="claude:search" content="PeriodEase is a phone-style prototype of a period preparation app with an animated hamster companion. You can plan trips or exams, pack a kit, follow step-by-step rescue help, breathe along, and send a code message.">
+<meta name="claude:search" content="PeriodEase is a phone-style prototype of a period preparation app with an animated woman guide. You can plan trips or exams, pack a kit, follow step-by-step rescue help, breathe along, and send a code message.">
 <style>
-:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#1f1a24;--mut:#6b6472;--acc:#b32d62;--line:#eeeaf0;--soft:#fdf1f5}
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#1f1a24;--mut:#6b6472;--acc:#2f2d73;--line:#eeeaf0;--soft:#f3f4f7}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
 main{max-width:480px;margin:0 auto;padding:16px 16px 90px}h1{font-size:22px;margin:4px 0 12px}h2{font-size:17px;margin:20px 0 8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
@@ -18,7 +69,7 @@ nav button{border:0;margin:0;padding:14px 10px;flex:1;max-width:100px;font-size:
 body{background:radial-gradient(circle at 10% 0,color-mix(in srgb,var(--acc) 14%,var(--bg)),var(--bg) 45%) fixed}
 main{padding:calc(16px + env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom));animation:in .35s ease}
 nav[hidden]{display:none}nav{padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -6px 24px #0001}nav button{display:flex;flex-direction:column;align-items:center;padding:8px 4px}nav i{font-style:normal;font-size:20px}
-nav .sos i{background:var(--acc);border-radius:50%;width:52px;height:52px;display:grid;place-items:center;margin-top:-28px;box-shadow:0 6px 18px #9b275366;font-size:26px}
+nav .sos i{background:var(--acc);border-radius:50%;width:52px;height:52px;display:grid;place-items:center;margin-top:-28px;box-shadow:0 6px 18px #2f2d7355;font-size:26px}
 .card{box-shadow:0 4px 18px #0000000d;border-radius:20px;animation:in .4s ease both}button,.btn{transition:transform .12s;min-height:44px}button:active{transform:scale(.95)}
 .hero{display:flex;gap:10px;align-items:center}.bubble{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:10px 14px;flex:1;animation:pop .5s ease}
 .ham{width:104px;flex:none;animation:bob 2.6s ease-in-out infinite}.ham.big2{width:170px;display:block;margin:8px auto}.eye{animation:blink 4s infinite;transform-origin:center;transform-box:fill-box}
@@ -33,14 +84,14 @@ nav .sos i{background:var(--acc);border-radius:50%;width:52px;height:52px;displa
 .disguise{position:fixed;inset:0;z-index:20;background:#fff;color:#222;padding:calc(30px + env(safe-area-inset-top)) 24px;overflow:auto}
 @keyframes in{from{opacity:0;transform:translateY(12px)}}@keyframes pop{from{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}}
 @keyframes bob{50%{transform:translateY(-7px) rotate(2deg)}}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-@keyframes pulse{0%{box-shadow:0 0 0 0 #9b275366}70%{box-shadow:0 0 0 16px #9b275300}100%{box-shadow:0 0 0 0 #9b275300}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #2f2d7355}70%{box-shadow:0 0 0 16px #2f2d7300}100%{box-shadow:0 0 0 0 #2f2d7300}}
 @keyframes slide{from{opacity:0;transform:translateX(50px)}}@keyframes breathe{0%,100%{transform:scale(.6)}29%,57%{transform:scale(1)}}@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
 body{background:#fff}h1{font-size:25px;letter-spacing:-.02em}
-.card{border-color:var(--line);box-shadow:0 8px 28px #2b123012}.p{color:#fff;background:linear-gradient(120deg,#b32d62,#d9527f)}
+.card{border-color:var(--line);box-shadow:0 8px 28px #2b123012}.p{color:#fff;background:linear-gradient(120deg,#2f2d73,#2f2d73 60%,#2f2d73)}
 .art{display:block;width:100%;height:auto;border-radius:20px;background:var(--soft);margin:8px 0}.art *{transform-box:fill-box;transform-origin:center}
 .tile{display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px #2b12300f;animation:in .45s ease both}.tile:nth-child(2){animation-delay:.06s}.tile:nth-child(3){animation-delay:.12s}.tile:nth-child(4){animation-delay:.18s}.tile:nth-child(5){animation-delay:.24s}.tile:nth-child(6){animation-delay:.3s}
 .tile .art{margin:0;border-radius:12px}.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tile .ic{width:30px;height:30px;color:var(--acc)}
-nav button[aria-current=page] .ic{animation:pop .4s ease}nav .sos i{color:#fff}.hero .ham{width:78px}
+nav button[aria-current=page] .ic{animation:pop .4s ease}nav .sos i{color:#fff}.hero{margin-bottom:14px}.hero .face{width:64px;flex:none}.face svg{display:block;width:100%}
 .fl{animation:flo 3s ease-in-out infinite}.fl2{animation:flo 3.6s ease-in-out -1.4s infinite}.sw{animation:sway 2.8s ease-in-out infinite}.spin{animation:spin 1.2s linear infinite}
 .road{stroke-dasharray:22 16;animation:road .7s linear infinite}.ride{animation:ride .9s ease-in-out infinite}.tw{animation:tw 1.6s ease-in-out infinite}.drop{animation:drop 2.4s ease-in infinite}.d2{animation-delay:-.8s}.d3{animation-delay:-1.6s}
 .steam{animation:steam 2.2s ease-out infinite}.ripple{animation:ripple 2s ease-out infinite}.msg{animation:msg 3.6s ease infinite}.door{transform-origin:left center!important;animation:door 3.2s ease-in-out infinite}
@@ -48,19 +99,207 @@ nav button[aria-current=page] .ic{animation:pop .4s ease}nav .sos i{color:#fff}.
 @keyframes ride{50%{transform:translateY(-3px)}}@keyframes tw{50%{opacity:.2;transform:scale(.5)}}@keyframes drop{0%{transform:translateY(-55px) rotate(-12deg);opacity:0}25%{opacity:1}75%{transform:translateY(34px);opacity:1}100%{transform:translateY(46px);opacity:0}}
 @keyframes steam{from{opacity:.9}to{opacity:0;transform:translateY(-20px)}}@keyframes ripple{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}@keyframes msg{0%{transform:scale(0);opacity:0}15%,85%{transform:scale(1);opacity:1}100%{opacity:0}}@keyframes door{35%,65%{transform:scaleX(.45)}}
 .splash{position:fixed;inset:0;background:#fff;z-index:30;display:grid;place-content:center;justify-items:center;animation:away .4s ease 1.3s forwards;pointer-events:none}.splash svg{width:96px;animation:pop .7s ease}.splash b{font-size:26px;color:var(--acc);margin-top:10px;animation:in .6s ease .3s both}@keyframes away{to{opacity:0;visibility:hidden}}
+.art .joint{transform-box:view-box;transform-origin:0 0}.art .breath{animation:breath 3.4s ease-in-out infinite}.art .bob2{animation:bob2 .6s ease-in-out infinite}
+.art .legA{animation:swing 1.2s ease-in-out infinite}.art .legB{animation:swing 1.2s ease-in-out -.6s infinite}.art .wave{animation:wave 1.5s ease-in-out infinite}.art .type{animation:type .8s ease-in-out infinite}.blink{animation:blink 4.5s infinite}.art .approach{animation:approach 5s ease-in-out infinite}
+@keyframes breath{50%{transform:translateY(-1.6px)}}@keyframes bob2{50%{transform:translateY(-2.5px)}}@keyframes swing{0%,100%{transform:rotate(19deg)}50%{transform:rotate(-19deg)}}@keyframes wave{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(13deg)}}@keyframes type{50%{transform:rotate(-5deg)}}@keyframes approach{0%{transform:translateX(-20px)}70%,100%{transform:translateX(105px)}}
+.art .lid{opacity:0;animation:lid 4.6s infinite}.face .lid{opacity:0}.art .tilt{animation:tilt 7s ease-in-out infinite}.art .sway{transform-box:fill-box;transform-origin:50% 0;animation:sway 5s ease-in-out infinite}
+@keyframes lid{0%,93%,98%,100%{opacity:0}95%,96%{opacity:1}}@keyframes tilt{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(2.2deg)}}@keyframes sway{50%{transform:skewX(1.2deg)}}
+.month{border-radius:22px;overflow:hidden;box-shadow:0 10px 30px #3b1f7a1f;border:1px solid var(--line);margin:10px 0}
+.mhead{display:flex;align-items:center;padding:10px;background:linear-gradient(120deg,#2f2d73,#2f2d73 60%,#2f2d73);color:#fff}.mhead strong{flex:1;text-align:center;font-size:18px}.mhead button{margin:0;border:0;background:#ffffff33;color:#fff;font-size:22px;min-width:44px;border-radius:50%}
+.month .cal{padding:8px;gap:5px;background:#fff}.cal small{font-size:11px;font-weight:700;color:#2f2d73;padding:4px 0}.cal small.we{color:#2f2d73}
+.month .cal button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 0;min-width:0;min-height:48px;border:2px solid transparent;border-radius:14px;background:#f7f5fd;line-height:1.15}
+.cal em{font-style:normal;font-size:13px;min-height:15px}.month .cal button.past{opacity:.4}.month .cal button.past.has{opacity:.75}.month .cal button.has{background:color-mix(in srgb,var(--c) 18%,#fff);color:var(--ink);border-color:var(--c)}
+.month .cal button.today{background:#e3e6ec;color:var(--ink);opacity:1}.month .cal button.sel{background:linear-gradient(140deg,#2f2d73,#2f2d73);border-color:transparent;color:#fff;transform:scale(1.08)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{border-radius:16px;padding:10px;color:#fff;background:linear-gradient(140deg,var(--c),color-mix(in srgb,var(--c) 65%,#fff));text-align:center}.stat b{display:block;font-size:26px}.stat small{font-size:12px;font-weight:600}
+.plancard{display:flex;gap:12px;align-items:center;width:100%;margin:8px 0 0;text-align:left;border-radius:18px;border:0;border-left:6px solid var(--c);background:color-mix(in srgb,var(--c) 11%,#fff)}.plancard i{font-style:normal;font-size:30px}.plancard span{flex:1;display:block}.plancard small{display:block;color:var(--mut)}.plancard em{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--c);border-radius:20px;padding:3px 9px}.plancard .bar{display:block;margin-top:5px}.plancard u{background:var(--c)}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.chip{margin:0;border-radius:30px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);font-weight:600}
+.tiles .tile:nth-child(6n+1){background:#efeaff}.tiles .tile:nth-child(6n+2){background:#e3faf5}.tiles .tile:nth-child(6n+3){background:#fff0e3}.tiles .tile:nth-child(6n+4){background:#ffe9f1}.tiles .tile:nth-child(6n+5){background:#e7f2ff}.tiles .tile:nth-child(6n){background:#fff7d6}
+nav button:nth-child(1) .ic{color:#2f2d73}nav button:nth-child(2) .ic{color:#f0589f}nav button:nth-child(4) .ic{color:#3d3a85}nav button:nth-child(5) .ic{color:#2f2d73}.ring{background:conic-gradient(#3d3a85 calc(var(--v)*1%),var(--line) 0)}.bar u{background:linear-gradient(90deg,#3d3a85,#2f2d73,#2f2d73)}
+a.tile{color:var(--ink);text-decoration:none;margin:0;border:1px solid var(--line);align-items:flex-start}a.tile i{font-size:30px}.btn.big{display:block;text-align:center}a.btn.p{color:#fff}.chip[aria-pressed=true]{background:var(--c);color:#fff}
+.voice{position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;z-index:10;margin:0;min-height:36px;padding:5px 12px;border-radius:30px;font-size:12px;font-weight:700;background:#fff;box-shadow:0 4px 14px #3b1f7a22}.voice[aria-pressed=true]{background:#2f2d73;color:#fff;border-color:#2f2d73}main{padding-top:calc(50px + env(safe-area-inset-top))}.disguise ~ .voice,body:has(.disguise) .voice{display:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><main id="app"></main><nav id="nav" hidden></nav>
+.p,.mhead,.month .cal button.sel,.stat{background:#2f2d73!important}.tiles .tile{background:#f6f7f9!important}.bar u{background:#2f2d73!important}nav .ic{color:#56607a!important}nav [aria-current=page] .ic,nav .sos .ic{color:#2f2d73!important}nav .sos .ic{color:#fff!important}.chip{background:#fff!important;border-color:#e8d9e8!important;color:#1f2430}.chip[aria-pressed=true]{background:#2f2d73!important;color:#fff}.card,.month{box-shadow:0 2px 10px #0000000a}:root{--mut:#5f5270;--ink:#2f2d73;--line:#f1e2eb}html body{background:linear-gradient(165deg,#fff5f8 0%,#fdeef4 50%,#f3eefc 100%) fixed;font:16.5px/1.55 Inter,Roboto,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:#2f2d73}
+h1{font-size:27px;font-weight:800}h2{font-size:19px;font-weight:700}.mut,small.mut{font-size:14.5px}nav button{font-size:13.5px;font-weight:600}button,input,select,textarea{font-family:inherit}
+.card{box-shadow:0 8px 24px #2f2d7317!important;border-color:#f3e6ee}.tiles .tile{background:#ffffffd9!important}
+body::before,body::after{content:"";position:fixed;z-index:-1;width:260px;height:260px;border-radius:50%;filter:blur(30px);opacity:.55;animation:drift 12s ease-in-out infinite}body::before{background:#f6d4e1;top:-60px;right:-80px}body::after{background:#fcd9ef;bottom:40px;left:-110px;animation-delay:-6s}
+@keyframes drift{50%{transform:translate(18px,26px) scale(1.08)}}
+.p{position:relative;overflow:hidden}.p::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff3d,transparent);animation:shine 4s ease-in-out infinite}@keyframes shine{55%,100%{left:130%}}
+.dialbox{position:relative;width:244px;max-width:80%;margin:6px auto 12px}.dialsvg svg{display:block;width:100%}.dialc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:42px}.dialc b{font-size:36px;font-weight:800;line-height:1.1}.dialc small{font-size:13.5px;color:var(--mut)}
+.dial .arc{animation:draw 1.2s ease-out}@keyframes draw{from{stroke-dasharray:0 600}}.dial .mk{animation:pop .6s .5s both}@keyframes pop{from{r:0}}
+.dialmini{width:84px;flex:none}.dialmini svg{width:100%}.month .cal button.per{background:#f0589f!important;color:#fff;border-color:#f0589f}.month .cal button.pred{background:#fff3f7;border:2px dashed #f0589f;color:var(--ink)}.month .cal button.today{box-shadow:0 0 0 2px #2f2d73 inset}.month .cal button.sel{transform:scale(1.06);outline:3px solid #2f2d7355}
+.legend{display:flex;gap:14px;justify-content:center;padding:6px 8px 10px;font-size:12.5px;background:#fff}.lg.per:before,.lg.pred:before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px;background:#f0589f}.lg.pred:before{background:#fff3f7;border:2px dashed #f0589f;box-sizing:border-box}
+.lbl{font-weight:700;margin:10px 0 2px;font-size:14px;color:var(--mut)}.bars{display:flex;gap:10px;align-items:flex-end;height:120px;margin:4px 0 10px}.colm{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;flex:1;max-width:48px}.colm u{display:block;width:100%;border-radius:8px 8px 3px 3px;background:linear-gradient(#f0589f,#2f2d73)}
+nav button{min-width:0;padding:6px 2px;font-size:12.5px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+
+body{background:#fff5f8!important}
+body::before{background:#f0cfc6!important;opacity:.55;filter:blur(90px)}body::after{background:#e9e0ff!important;opacity:.7}
+#app{position:relative;isolation:isolate;overflow-x:clip}
+#app::before{content:"";position:absolute;z-index:-1;left:50%;top:-60px;width:340px;height:340px;margin-left:-60px;border-radius:50%;background:radial-gradient(#f3cfc6cc,#fff5f800 68%);animation:floaty 10s ease-in-out infinite}
+@keyframes floaty{50%{transform:translate(-30px,26px) scale(1.12)}}
+#app::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1{font-size:34px;font-weight:600;letter-spacing:-.02em;line-height:1.1;color:#2f2d73}
+h1::after{content:"";display:block;width:42px;height:2px;background:#f0589f;margin-top:12px;border-radius:2px}
+h2{font-weight:600;letter-spacing:-.01em}
+.voice{background:#fff!important;color:#2f2d73!important;border:1px solid #f1e2eb!important;box-shadow:none!important}
+.card,.month,.plancard{background:#fff!important;border:1px solid #f6e7ee!important;box-shadow:0 1px 0 #fff,0 18px 40px -22px #3a2a2a33!important;border-radius:22px}
+.tiles .tile{border:1px solid #f6e7ee!important;background:#fff!important;color:#2f2d73!important;font-weight:600;box-shadow:0 16px 30px -22px #3a2a2a44!important}
+.tiles .tile:nth-child(4n+1){background:#2f2d73!important;color:#fff5f8!important}.tiles .tile:nth-child(4n+2){background:#fcd9ef!important}.tiles .tile:nth-child(4n+3){background:#fff!important}.tiles .tile:nth-child(4n){background:#e9e0ff!important}
+.tiles .tile:nth-child(4n+1) svg *{stroke:#fff5f8}
+.p,.mhead,.stat{background:#2f2d73!important;color:#fff5f8!important;box-shadow:0 14px 28px -16px #2f2d7388!important;border:0!important;letter-spacing:.01em}
+.stats .stat:nth-child(2){background:#f0589f!important}.stats .stat:nth-child(3){background:#e9e0ff!important;color:#2f2d73!important}
+.month .cal button.sel{background:#2f2d73!important}
+.pulse{background:#f0589f!important;color:#fff!important;box-shadow:0 0 0 0 #f0589f55,0 16px 30px -14px #f0589f;font-size:19px;animation:glow 2.8s infinite!important}@keyframes glow{70%{box-shadow:0 0 0 16px #f0589f00,0 16px 30px -14px #f0589f}}
+.chip{border-radius:30px;font-weight:600;background:#fff;border:1px solid #f1e2eb}.chip[aria-pressed=true]{background:#2f2d73!important;color:#fff!important;border-color:#2f2d73!important}
+.month .cal button{background:#f7f2ed}.month .cal button.has{background:#fff!important}.month .cal button.today{background:#fcd9ef!important}
+.bar u{background:linear-gradient(90deg,#f4a9c6,#f0589f)!important}.ring{background:conic-gradient(#f0589f calc(var(--v)*1%),#f6e7ee 0)!important}
+.colm u{background:linear-gradient(#f8a9c1,#f0589f)}
+.dialc b{background:none;-webkit-background-clip:initial;color:#2f2d73;font-size:44px}
+.hero .bubble{background:#fff!important;border:1px solid #f6e7ee}
+nav{background:#2f2d73ee!important;backdrop-filter:blur(14px);border-radius:30px!important;margin:0 14px 14px;box-shadow:0 20px 40px -14px #2f2d7388!important}
+nav button,nav a{color:#a9a3ab!important}nav [aria-current=page]{color:#fff!important;font-weight:700}nav [aria-current=page] svg *{stroke:#f3cfc6}
+nav .sos i{background:#f0589f!important;box-shadow:0 10px 24px -6px #f0589f99!important}
+nav{border:0!important;border-top:0!important}nav button{background:transparent!important;box-shadow:none!important;border:0!important;color:#b9b2ba!important}
+nav button .ic,nav button i.ic{color:#b9b2ba!important}nav button[aria-current=page],nav button[aria-current=page] .ic{color:#fff!important}nav button[aria-current=page] .ic{color:#f3cfc6!important}
+nav button.sos .ic,nav button.sos i{color:#fff!important}nav button.sos{color:#f8a9c1!important}
+
+/* ===== v17 Flo-style redesign ===== */
+html body,html body button,html body input,html body select,html body textarea{font-family:Outfit,"Segoe UI",system-ui,sans-serif!important}
+html body h1,html body h2,html body .dialc b,html body .stat b,html body .mhead strong,html body .tip b,html body .week b{font-family:Outfit,sans-serif!important}
+html body{background:linear-gradient(180deg,#fde5f8 0,#fdeefa 260px,#e8ecff 100%) fixed!important;color:#2f2d73}
+body::before{background:#f9c6ea!important;opacity:.5;filter:blur(80px)}body::after{background:#c9d6ff!important;opacity:.5}
+#app::before{background:radial-gradient(#ffc9dc,#fff5f800 68%)!important}
+html body h1{font-size:30px;font-weight:800;letter-spacing:-.03em;color:#2f2d73}
+html body h1::after{width:34px;height:4px;background:linear-gradient(90deg,#f0589f,#f99fd0);border-radius:4px;margin-top:10px}
+html body h2{font-weight:800;letter-spacing:-.02em;font-size:20px}
+html body .card,html body .month,html body .plancard{border:0!important;border-radius:26px!important;background:#fff!important;box-shadow:0 22px 44px -26px #f0589f66,0 2px 6px #f0589f12!important}
+html body .voice{background:#ffffffcc!important;color:#2f2d73!important;border:0!important;box-shadow:0 8px 20px -10px #f0589f66!important;backdrop-filter:blur(8px)}
+/* week strip */
+.week{display:flex;gap:6px;justify-content:space-between;margin:2px 0 14px}
+.week .wd{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 10px;border:0!important;border-radius:20px;background:#ffffffaa!important;color:#6d6a9a!important;box-shadow:none!important;min-width:0}
+.week .wd small{font-size:11px;font-weight:700;letter-spacing:.06em;opacity:.8}
+.week .wd b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;color:#2f2d73;background:#fff;box-shadow:0 0 0 1px #f1d9ee inset}
+.week .wd.per b{background:linear-gradient(140deg,#f77fbb,#f0589f);color:#fff;box-shadow:0 8px 16px -6px #f0589f99}
+.week .wd.pred b{background:#fff;box-shadow:0 0 0 2px #f490c8 inset;color:#f0589f;border-radius:50%}
+.week .wd.today{background:#fff!important;box-shadow:0 12px 24px -14px #f0589f99!important}
+.week .wd.today small{color:#f0589f;opacity:1}
+.week .wd.pick:not(.today){background:#fff!important}
+/* dial */
+.herocard{text-align:center;padding-bottom:18px!important;background:linear-gradient(180deg,#fff,#fff3fb)!important}
+html body .dialbox{width:272px;max-width:86%;margin:4px auto 10px;filter:drop-shadow(0 18px 24px #f0589f30)}
+html body .dialc b{font-size:46px;font-weight:800;letter-spacing:-.04em;background:linear-gradient(120deg,#2f2d73,#f0589f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dialc small{font-weight:600;color:#6d6a9a}
+.dial .arc{filter:drop-shadow(0 0 6px #f77fbb99)}.dial .mk{stroke:#f0589f!important;fill:#fff}
+.duo{display:flex;gap:10px}.duo .p,.duo .ghost{flex:1;margin:0}
+html body .ghost{background:#fdeaf7!important;color:#f0589f!important;border:0!important;box-shadow:none!important;border-radius:999px;font-weight:700}
+/* buttons */
+html body .p,html body .mhead,html body .month .cal button.sel{background:linear-gradient(135deg,#f77fbb,#f0589f)!important;color:#fff!important;border:0!important;border-radius:999px;box-shadow:0 16px 28px -14px #f0589f!important;font-weight:700}
+html body .mhead{border-radius:24px 24px 0 0;box-shadow:none!important}
+html body .pulse{background:linear-gradient(135deg,#f77fbb,#f0589f 60%,#ff7a6b)!important;font-size:18px;box-shadow:0 0 0 0 #f0589f55,0 18px 30px -14px #f0589f!important;animation:glow 2.8s infinite!important}
+@keyframes glow{70%{box-shadow:0 0 0 18px #f0589f00,0 18px 30px -14px #f0589f}}
+html body .stats .stat{background:linear-gradient(140deg,#ff7aa0,#f0589f)!important;color:#fff!important;border-radius:22px;box-shadow:0 16px 26px -16px #f0589f!important}
+html body .stats .stat:nth-child(2){background:linear-gradient(140deg,#a58bef,#a58bef)!important}html body .stats .stat:nth-child(3){background:linear-gradient(140deg,#ffb27a,#ff7a6b)!important}
+html body .chip{background:#fff!important;border:1.5px solid #f2d3ec!important;color:#2f2d73!important;border-radius:999px;font-weight:600}
+html body .chip[aria-pressed=true]{background:#f0589f!important;border-color:#f0589f!important;color:#fff!important}
+/* tiles */
+html body .tiles .tile{border:0!important;color:#2f2d73!important;border-radius:24px;box-shadow:0 18px 30px -22px #f0589f77!important}
+html body .tiles .tile:nth-child(4n+1){background:#fcd9ef!important;color:#2f2d73!important}html body .tiles .tile:nth-child(4n+2){background:#e9e0ff!important}html body .tiles .tile:nth-child(4n+3){background:#ffe6d2!important}html body .tiles .tile:nth-child(4n){background:#d9f2ea!important}
+html body .tiles .tile:nth-child(4n+1) svg *{stroke:#f0589f}
+/* tips carousel */
+.tips{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:4px -16px 14px;padding:4px 16px 14px;scrollbar-width:none}.tips::-webkit-scrollbar{display:none}
+.tip{flex:0 0 78%;scroll-snap-align:start;border-radius:26px;padding:18px 18px 20px;display:flex;flex-direction:column;gap:8px;min-height:128px;position:relative;overflow:hidden;color:#2f2d73}
+.tip::after{content:"";position:absolute;right:-26px;bottom:-30px;width:110px;height:110px;border-radius:50%;background:#ffffff66}
+.tip b{font-size:19px;line-height:1.15;position:relative;z-index:1}.tip span{font-size:14.5px;line-height:1.45;position:relative;z-index:1;color:#4a4880}
+.tip.t0{background:linear-gradient(145deg,#fcd3ee,#fde9f7)}.tip.t1{background:linear-gradient(145deg,#e4d9ff,#f3eeff)}.tip.t2{background:linear-gradient(145deg,#ffe3cf,#fff0e6)}
+/* calendar */
+html body .month .cal button{background:#fdf0fa;border:0;border-radius:14px}html body .month .cal button.per{background:linear-gradient(140deg,#f77fbb,#f0589f)!important;color:#fff!important}
+html body .month .cal button.pred{background:#fff!important;border:2px dashed #f490c8!important;color:#f0589f}html body .month .cal button.today{box-shadow:0 0 0 2px #2f2d73 inset!important}
+html body .month .cal button.has{background:#fff!important}
+html body .ring{background:conic-gradient(#f0589f calc(var(--v)*1%),#fde3f4 0)!important}
+html body .bar u{background:linear-gradient(90deg,#f99fd0,#f0589f)!important}html body .colm u{background:linear-gradient(#f99fd0,#f0589f)}
+html body .hero .bubble{background:#fff!important;border:0;box-shadow:0 14px 26px -18px #f0589f77}
+/* bottom bar */
+html body nav{background:#fffffff2!important;border:0!important;border-radius:32px!important;margin:0 12px 12px!important;box-shadow:0 18px 40px -12px #f0589f55,0 2px 8px #0001!important;backdrop-filter:blur(16px)}
+html body nav button{background:transparent!important;color:#a9a6cf!important;border:0!important;box-shadow:none!important}
+html body nav button .ic,html body nav button i.ic{color:#a9a6cf!important}
+html body nav button[aria-current=page],html body nav button[aria-current=page] .ic{color:#f0589f!important}
+html body nav button.sos .ic,html body nav button.sos i{color:#fff!important}html body nav button.sos{color:#f0589f!important}
+html body nav .sos i{background:linear-gradient(135deg,#f77fbb,#f0589f)!important;box-shadow:0 12px 24px -6px #f0589fcc!important}
+html body nav button[aria-current=page] svg *{stroke:#f0589f!important}html body nav button.sos svg *{stroke:#fff!important}
+
+.looks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.look{border:0!important;background:#fff3fb!important;border-radius:22px!important;padding:10px 8px 12px!important;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:none!important;color:#2f2d73!important}
+.look .face{width:92px}.look small{font-weight:700;font-size:13px}
+.look.on{background:#fff!important;box-shadow:0 0 0 3px #f0589f inset,0 14px 24px -14px #f0589f!important}
+
+/* ===== v19 flat pastel (pink / lavender / navy) ===== */
+html body{background:linear-gradient(180deg,#fde5f8 0,#fbeafa 300px,#e8ecff 100%) fixed!important}
+body::before{background:#f9c6ea!important}body::after{background:#c9d6ff!important}
+html body .card,html body .month,html body .plancard{box-shadow:0 10px 30px -18px #6d6a9a55!important;border-radius:28px!important}
+html body .p,html body .pulse,html body .month .cal button.sel{background:#f0589f!important;box-shadow:0 12px 22px -12px #f0589f!important}
+html body .pulse{animation:glow 2.8s infinite!important}
+html body .mhead{background:#a58bef!important;box-shadow:none!important}
+html body .stats .stat{background:#a58bef!important;box-shadow:none!important}html body .stats .stat:nth-child(2){background:#f0589f!important}html body .stats .stat:nth-child(3){background:#a9cdf0!important;color:#2f2d73!important}
+.weekwrap{margin:0 0 12px}
+.wpill{display:flex;align-items:center;justify-content:space-between;background:#a58bef;color:#fff;border-radius:16px;padding:6px 8px;margin-bottom:10px;font-weight:700;font-size:15px}
+.wpill button{background:transparent!important;border:0!important;color:#fff!important;box-shadow:none!important;font-size:20px;padding:4px 12px;min-width:44px}
+.week{margin:0!important;gap:4px!important}
+.week .wd{background:transparent!important;box-shadow:none!important;padding:2px 0!important}
+.week .wd small{color:#6d6a9a!important;font-weight:600}
+.week .wd b{background:transparent!important;box-shadow:none!important;color:#2f2d73!important}
+.week .wd.per b{background:#f0589f!important;color:#fff!important}
+.week .wd.pred b{background:transparent!important;box-shadow:0 0 0 2px #f490c8 inset!important;color:#f0589f!important}
+.week .wd.today b,.week .wd.pick b{background:#fff!important;box-shadow:0 0 0 2px #f0589f inset!important;color:#2f2d73!important}
+.week .wd.per.today b{background:#f0589f!important;color:#fff!important}
+.prog{margin:0 0 14px}.prog .pt{position:relative;height:14px;border-radius:14px;background:#dfe5ff}.prog .pt u{position:absolute;left:0;top:0;bottom:0;border-radius:14px;background:#3d3a85;transition:width .6s}
+.prog .pt i{position:absolute;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#f0589f;border:4px solid #fff;box-shadow:0 4px 10px #f0589f88;transition:left .6s}.prog small{display:block;margin-top:8px;color:#6d6a9a;font-weight:600}
+.herocard{background:#fff!important;overflow:hidden;padding-bottom:16px!important}.cheroWrap svg{display:block;width:100%;height:auto;overflow:hidden;border-radius:22px}
+.herocard .cheroWrap svg{background:linear-gradient(180deg,#fdeafa,#fff 70%)}
+.chart{margin:8px 0}.chart svg{width:100%;display:block}
+.crows{margin-top:6px}.crow{display:flex;justify-content:space-between;padding:10px 0;border-top:1.5px solid #2f2d7322;font-weight:500}.crow b{color:#f0589f;font-weight:800}
+html body .tiles .tile:nth-child(4n+1){background:#fcd9ef!important}html body .tiles .tile:nth-child(4n+2){background:#d9e3ff!important}html body .tiles .tile:nth-child(4n+3){background:#e4dcff!important}html body .tiles .tile:nth-child(4n){background:#cfe8f9!important}
+.tip.t0{background:#fcd3ee}.tip.t1{background:#dfd6ff}.tip.t2{background:#d3e6fb}
+html body .dialc b{background:none;-webkit-background-clip:initial;color:#2f2d73}
+
+.xgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.xt{border:0!important;border-radius:24px!important;padding:16px 14px!important;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:112px;box-shadow:none!important;color:#2f2d73!important;font-weight:700}
+.xt .ic{width:30px;height:30px;stroke:#f0589f;margin-bottom:6px}.xt b{font-size:16.5px}.xt small{font-size:13px;font-weight:500;color:#4a4880;line-height:1.3}
+.xt:nth-child(1){background:#fcd9ef!important}.xt:nth-child(2){background:#d9e3ff!important}.xt:nth-child(3){background:#e4dcff!important}.xt:nth-child(4){background:#cfe8f9!important}.xt:nth-child(5){background:#ffe6d2!important}.xt:nth-child(6){background:#d9f2ea!important}
+.why{display:flex;gap:14px;align-items:center}.why .ic{width:32px;height:32px;stroke:#f0589f;flex:none}
+.art-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;width:100%;background:#fff!important;border:0!important;border-radius:24px!important;padding:16px!important;margin:0 0 12px;box-shadow:0 10px 30px -18px #6d6a9a55!important;color:#2f2d73!important}
+.art-card b{font-size:18px;line-height:1.2}.art-card span{font-size:14.5px;color:#5f5c8e;font-weight:400}
+.pillc{background:#fde3f4;color:#f0589f;font-weight:700;border-radius:999px;padding:3px 10px;font-size:12px;display:inline-block}
+.para{font-size:17px;line-height:1.6}.bigdate{font-size:30px;font-weight:800;color:#2f2d73;margin:4px 0 6px}
+.back{align-self:flex-start;margin:0 0 8px!important;padding:6px 14px!important;font-size:14px!important}
+.chip.wide{width:100%;text-align:left;border-radius:16px!important;margin:4px 0}
+a.btn{display:block;text-align:center;text-decoration:none;margin:10px 0;padding:14px;border-radius:999px;color:#fff;font-weight:700}
+input[type=search],input[type=date],input[type=number]{width:100%}
+
+/* iPhone frame: inside the device iframe, leave room for the dynamic island/status bar and home indicator */
+html.framed::before{content:"";position:fixed;top:0;left:0;right:0;height:54px;z-index:40;pointer-events:none;background:linear-gradient(#fff5f8f2,#fff5f8cc 70%,#fff5f800)}
+html.framed #app{padding-top:70px}
+html.framed nav{padding-bottom:26px}
+html.framed .voice{top:62px}
+html.framed .disguise{padding-top:70px}
+html.framed ::-webkit-scrollbar{width:0;height:0}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"></head><body><main id="app"></main><nav id="nav" hidden></nav>
 <script>
+if(window.__PE_SHELL)throw 'pe-shell'; /* outer page of the iPhone frame: the app runs inside the iframe */
 "use strict";
 const KEY="periodease";
 const DEFAULT_ITEMS=["Pads or preferred product","Spare underwear","Wipes or tissues","Disposal bag","Water bottle"];
-const SAMPLE=[["Sample Pharmacy A","Pharmacy","Central","Sells pads and tampons. Hours: 8am to 11pm"],["Sample Pharmacy B","Pharmacy","North","Sells pads. Hours: 24 hours"],["Sample Mall Washroom","Washroom","Central","Women's washroom, pad vending machine"],["Sample Station Washroom","Washroom","South","Paid washroom, disposal bin"],["Sample Cafe Washroom","Washroom","North","Customers only"]].map((x,i)=>({id:i+1,name:x[0],type:x[1],area:x[2],details:x[3]}));
+const maps=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+const FIND=[["💊","Pharmacies","pharmacy"],["🌙","Open 24 hours","24 hour pharmacy"],["🚻","Women's washrooms","public toilet for women"],["🩸","Sanitary pads","sanitary pads shop"],["🏥","Women's hospitals","gynaecologist hospital"],["🛒","Supermarkets","supermarket"],["🛍️","Malls","shopping mall"],["☕","Cafes","cafe with washroom"]];
+const CITIES=["Bengaluru","Mumbai","Delhi","Pune","Hyderabad","Chennai","Kolkata","Jaipur"];
+const AREAS={bengaluru:["Koramangala","Indiranagar","HSR Layout","Whitefield","Jayanagar","Electronic City","Marathahalli","MG Road"],bangalore:["Koramangala","Indiranagar","HSR Layout","Whitefield","Jayanagar","Electronic City","Marathahalli","MG Road"]};
 const SUPPORT=["Bring a pad or product","Help me find a washroom","Bring spare clothes","Cover for me for a while","Stay on a call with me"];
 const fresh=()=>({started:false,cycle:"",pin:"",plans:[],places:[],contacts:[],support:[],notes:[],reports:[],bag:2,code:"Pink alert",rescued:0,email:"",
   situations:["College","Office","Travel","Exam","Event"].map((n,i)=>({id:"s"+i,name:n,items:[...DEFAULT_ITEMS],days:1}))});
-let S=fresh(), locked=false, view="home", arg=null, live=false, facilities=SAMPLE, storageOK=true;
+let S=fresh(), locked=false, view="home", arg=null, live=false, storageOK=true;
+const AUK="periodease-auth";let AU=null,CFG=null,SYNC=null,pushT=0; /* AU: Supabase sign-in tokens. SYNC: backup key, kept in memory only. */
+try{AU=JSON.parse(localStorage.getItem(AUK))}catch(e){}
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S=Object.assign(fresh(),s);locked=!!S.pin}catch(e){storageOK=false}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storageOK=false}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storageOK=false}schedulePush()};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const day=(off=0,from)=>{const d=from?new Date(from+"T12:00"):new Date();d.setDate(d.getDate()+off);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -147,26 +386,27 @@ unexpected(){return [h1("Unexpected Period Mode"),
   h2("My saved places"),S.places.length?S.places.map(p=>card(el("strong",{},p.name),el("p",{},p.note||""))):mut("None saved yet."),
   btn("Find places",()=>go("places")),btn("Contact someone I trust",()=>go("support"))]},
 
-places(){const area=el("input",{placeholder:"Type an area: Central, North, South",value:arg||""});
-  const list=el("div");
-  const draw=()=>{list.textContent="";const q=area.value.trim().toLowerCase();
-    const found=facilities.filter(f=>f.area.toLowerCase().includes(q));
-    if(!found.length)list.append(mut("Nothing listed for that area."));
-    for(const f of found){const form=el("div");
-      list.append(card(el("strong",{},f.name),mut(f.type+" · "+f.area),el("p",{},f.details),f.warning?el("p",{},"⚠ Reported: "+f.warning):null,
-        btn("Save",e=>{if(!S.places.some(p=>p.name===f.name))S.places.push({id:uid(),name:f.name,note:""});save();e.target.textContent="Saved"}),
-        btn("Report a problem",()=>{form.textContent="";const reason=select(["Closed","Unavailable","Unclean","Other"],"Closed"),note=el("input",{maxLength:200,placeholder:"Optional note. Do not add personal details."});
-          form.append(field("Reason",reason),note,btn("Submit for review",async()=>{
-            if(live){try{const r=await fetch("/api/reports",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({facility_id:f.id,reason:reason.value,note:note.value})});if(!r.ok)throw 0;form.textContent="Sent for review. Thank you."}catch(e){form.append(mut("Could not send. Please try again when online."))}}
-            else{S.reports.push({facility:f.name,reason:reason.value});save();form.textContent="Demo only: the report is kept on this device and was not sent."}},"p"))}),form))}};
-  area.oninput=draw;draw();
-  return [h1("Places"),mut("The places listed here are invented samples."),
-  el("a",{class:"btn",href:"https://www.google.com/maps/search/pharmacy+near+me",target:"_blank",rel:"noopener"},"Search real pharmacies in Google Maps"),
-  mut("Google Maps asks for your location itself. This app never stores it."),area,list,btn("My Safe Places",()=>go("saved"),"p")]},
+places(){const city=el("input",{value:S.city||"Bengaluru",placeholder:"Any city","aria-label":"City"}),area=el("input",{value:S.area||"",placeholder:"e.g. Koramangala, Indiranagar","aria-label":"Area"});
+  const backup=el("div"),grid=el("div",{class:"tiles"}),chips=el("div",{class:"quick"}),title=el("strong");
+  const offer=(url,what)=>{const box=el("input",{value:url,readOnly:true,"aria-label":"Map link",onfocus:ev=>ev.target.select()});
+    backup.replaceChildren(card(el("strong",{},what+": did the map not open?"),mut("Copy this link and paste it in Chrome or Safari."),box,btn("Copy link",ev=>{const b=ev.currentTarget,fail=()=>{box.focus();box.select();b.textContent="Press and hold the link to copy"};navigator.clipboard?navigator.clipboard.writeText(url).then(()=>b.textContent="Copied",fail):fail()},"p")))};
+  const draw=()=>{backup.textContent="";S.city=city.value.trim();S.area=area.value.trim();save();const c=S.city||"Bengaluru";
+    title.textContent="Real places in "+(S.area?S.area+", ":"")+c;
+    grid.replaceChildren(...FIND.map(([e,t,q])=>el("a",{class:"tile find",href:maps(q+" in "+(S.area?S.area+", ":"")+c),target:"_blank",rel:"noopener",onclick:ev=>offer(ev.currentTarget.href,t)},el("i",{},e),el("span",{},t))));
+    chips.replaceChildren(...(AREAS[c.toLowerCase()]||[]).map(x=>{const b=btn(x,()=>{area.value=area.value===x?"":x;draw()},"chip");b.style.setProperty("--c",area.value===x?"#2f2d73":"#2f2d73");b.setAttribute("aria-pressed",area.value===x);return b}))};
+  const cities=el("div",{class:"quick"},CITIES.map(c=>{const b=btn(c,()=>{city.value=c;area.value="";draw()},"chip");b.style.setProperty("--c","#3d3a85");return b}));
+  city.onchange=area.onchange=draw;city.oninput=area.oninput=()=>draw();draw();
+  const name=el("input",{placeholder:"Name of the place you found","aria-label":"Place name"});
+  const note=el("p",{class:"mut",role:"status"}),count=btn("My Safe Places ("+S.places.length+")",()=>go("saved"),"big");
+  return [h1("Places"),card(field("City",city),cities,field("Area (optional)",area),chips),title,mut("Tap a type. Google Maps opens with real results, hours and directions."),grid,backup,
+  el("a",{class:"btn p big",href:maps("pharmacy near me"),target:"_blank",rel:"noopener",style:"text-align:center",onclick:ev=>offer(ev.currentTarget.href,"Pharmacy near me")},"📍 Pharmacy near me"),
+  card(el("strong",{},"Keep a good one"),name,btn("Save to My Places",()=>{const v=name.value.trim();if(!v){note.textContent="First type the name of the place in the box above.";name.focus();return}S.places.push({id:uid(),name:v,note:(S.area?S.area+", ":"")+(S.city||"Bengaluru")});save();name.value="";note.textContent="✓ Saved \""+v+"\". Open My Safe Places below to see it.";count.textContent="My Safe Places ("+S.places.length+")";party()},"p"),note),
+  count]},
 
-saved(){const n=el("input",{placeholder:"Place name"}),t=el("input",{placeholder:"Personal note"});
-  return [h1("My Safe Places"),S.places.length?S.places.map(p=>card(el("input",{value:p.name,"aria-label":"Name",onchange:e=>{p.name=e.target.value;save()}}),el("input",{value:p.note,placeholder:"Personal note","aria-label":"Note",onchange:e=>{p.note=e.target.value;save()}}),sure("Remove","Tap again to remove",()=>{S.places.splice(S.places.indexOf(p),1);save();render()}))):mut("Nothing saved yet."),
-  h2("Add your own"),n,t,btn("Save place",()=>{if(!n.value.trim())return;S.places.push({id:uid(),name:n.value.trim(),note:t.value.trim()});save();render()},"p")]},
+saved(){const n=el("input",{placeholder:"Place name"}),t=el("input",{placeholder:"Area and city"});
+  return [h1("My Safe Places"),S.places.length?S.places.map(p=>{const link=el("a",{class:"btn p",target:"_blank",rel:"noopener"},"Directions");const set=()=>link.href=maps(p.name+", "+p.note);set();
+    return card(el("input",{value:p.name,"aria-label":"Name",onchange:e=>{p.name=e.target.value;save();set()}}),el("input",{value:p.note,placeholder:"Area and city","aria-label":"Area and city",onchange:e=>{p.note=e.target.value;save();set()}}),link,field("Any problem here? (kept on this phone)",Object.assign(select([["","No problem"],"Closed","No pads available","Unclean","Not safe"],p.problem||""),{onchange:e=>{p.problem=e.target.value;save()}})),sure("Remove","Tap again to remove",()=>{S.places.splice(S.places.indexOf(p),1);save();render()}))}):mut("Nothing saved yet."),
+  h2("Add your own"),n,t,btn("Save place",()=>{if(!n.value.trim())return;S.places.push({id:uid(),name:n.value.trim(),note:t.value.trim()});save();render()},"p"),btn("Find more places",()=>go("places"))]},
 
 support(){const n=el("input",{placeholder:"Name"}),ph=el("input",{placeholder:"Phone number",type:"tel"});
   const who=select(S.contacts.map(c=>[c.id,c.name]),S.contacts[0]?.id||"");
@@ -197,48 +437,104 @@ settings(){const cycle=select([["","Skip"],"Regular","Irregular","Not sure"],S.c
   h2("PIN lock"),S.pin?btn("Turn PIN off",()=>{S.pin="";save();render()}):[pin,btn("Set PIN",async()=>{if(!/^\d{4,6}$/.test(pin.value)){m.textContent="Use 4 to 6 digits.";return}S.pin=await hash(pin.value);save();render()}),m],
   mut("The PIN locks the screen. It does not encrypt the stored data."),
   h2("More"),btn("My Safe Places",()=>go("saved")),btn("My experiences",()=>go("history")),
-  h2("My data"),mut("Removes plans, notes, contacts, places, preferences and PIN from this device. Reports already sent to the server hold no name and stay there."),
-  sure("Delete all my data","Tap again to delete everything",()=>{try{localStorage.removeItem(KEY)}catch(e){}S=fresh();go("home")})]}
+  h2("My data"),mut("Removes plans, notes, contacts, places, preferences and PIN from this device. If you are signed in, it also deletes your account, your encrypted backup and your partner links. Reports already sent to the server hold no name and stay there."),
+  sure("Delete all my data","Tap again to delete everything",wipeAll)]}
 };
 
 
 /* ---------- illustrations and icons, drawn in SVG so they work offline ---------- */
-const P="#b32d62",PK="#f2a7c0",PL="#fbdce7",SK="#f2c3a5",HR="#3b2430",BL="#7aa7e8",YL="#ffcf5a",GR="#6cc3a0";
+const P="#ee3f7a",PK="#f7b5cb",PL="#fde3f4",SK="#f2c3a5",HR="#4a2b57",BL="#a58bef",YL="#ffd9a8",GR="#9fdcc8";
 const R=(x,y,w,h,f,r=8,c="")=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
 const C=(x,y,r,f,c="")=>`<circle class="${c}" cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
 const L=(d,c,w=4,cl="")=>`<path class="${cl}" d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const woman=(x,y,top=P)=>`<g transform="translate(${x} ${y})">${C(0,0,23,HR)}${C(0,4,17,SK)}${L("M-17 2Q-8-20 18-6",HR,9)}${C(-6,5,2,HR)}${C(7,5,2,HR)}${L("M-5 12q5 5 11 0",HR,2)}<path d="M-28 82Q-26 26 0 26T28 82Z" fill="${top}"/></g>`;
+/* a realistic-style illustrated woman, drawn from the waist up; (0,0) is the middle of her waist */
+const at=(x,y,inner,cls="")=>`<g transform="translate(${x} ${y})"><g class="joint ${cls}">${inner}</g></g>`;
+const F=(d,f,o=1)=>`<path d="${d}" fill="${f}" opacity="${o}"/>`;
+const HAIR="url(#gHair)",SKIN="url(#gSkin)",LINE="#8a4a3c";
+const face=()=>F("M-5.500-113H5.500L6-92Q11-87 14-86H-14Q-11-87-6-92Z","#eaae8a")+F("M-17.500-128C-17.500-143-9-150 0-150S17.500-143 17.500-128C17.500-117 12.500-104 5.500-99.500Q0-96.500-5.500-99.500C-12.500-104-17.500-117-17.500-128Z",SKIN);
+const hairBack0=()=>`<g class="sway">`+F("M0-158C-22-158-31-142-30-122C-29-108-35-98-32-84C-30-76-24-70-18-72C-14-76-12-84-11-92H11C12-84 14-76 18-72C24-70 30-76 32-84C35-98 29-108 30-122C31-142 22-158 0-158Z",HAIR)+F("M0-158C-22-158-31-142-30-122C-29-108-35-98-32-84C-30-76-24-70-18-72C-14-76-12-84-11-92H11C12-84 14-76 18-72C24-70 30-76 32-84C35-98 29-108 30-122C31-142 22-158 0-158Z","url(#gShade)")+`</g>`;
+const lock=q=>F(`M${q*17}-129C${q*25}-118 ${q*25}-106 ${q*27}-97C${q*31}-86 ${q*29}-74 ${q*22}-66C${q*17}-60 ${q*12}-67 ${q*13}-76C${q*14}-85 ${q*12}-94 ${q*12}-101L${q*15}-122Z`,HAIR)+F(`M${q*17}-129C${q*25}-118 ${q*25}-106 ${q*27}-97C${q*31}-86 ${q*29}-74 ${q*22}-66C${q*17}-60 ${q*12}-67 ${q*13}-76C${q*14}-85 ${q*12}-94 ${q*12}-101L${q*15}-122Z`,"url(#gShade)")+L(`M${q*21}-112C${q*24}-100 ${q*24}-90 ${q*21}-80`,"#ffffff38",1.2)+L(`M${q*18}-84C${q*19}-78 ${q*18}-72 ${q*16}-68`,"#ffffff30",1);
+const hairFront0=()=>lock(-1)+lock(1)+F("M-18-123C-21-143-9-153 1-153C14-153 21-142 18-123C16-131 11-137 5-139C1-140-3-138-5-135C-9-137-14-132-18-123Z",HAIR)
++L("M-3-150C-9-148-14-143-16-135","#ffffff55",1.2)+L("M8-148C14-145 17-140 17.500-134","#ffffff40",1)+L("M-5-135C-4-140-1-146 4-150","#ffffff22",.8)
+;
+
+const OUT=["#f0589f","#a58bef","#ff8a7a","#5ec9b3"],LOOKS=["Long hair","Bun & flowers","Bob","Curls"],lk=()=>(S&&S.look)||0;
+const shade=d=>F(d,"url(#gShade)");
+const hb1="M0-156C-19-156-26-142-25-124C-24-112-20-104-16-100H16C20-104 24-112 25-124C26-142 19-156 0-156Z",hb2="M0-157C-23-157-31-142-30-122C-29-108-31-98-28-91C-24-87-17-88-14-94H14C17-88 24-87 28-91C31-98 29-108 30-122C31-142 23-157 0-157Z";
+const hairBack=()=>{const k=lk();if(!k)return hairBack0();
+ if(k===1)return `<g class="sway">`+F(hb1,HAIR)+C(0,-161,10.500,HAIR)+C(-2,-163,4,"#ffffff2e")+`</g>`;
+ if(k===2)return `<g class="sway">`+F(hb2,HAIR)+shade(hb2)+`</g>`;
+ return `<g class="sway">`+[[-24,-140,13],[24,-140,13],[0,-155,15],[-29,-122,13],[29,-122,13],[-27,-104,11.500],[27,-104,11.500],[-24,-89,10],[24,-89,10],[0,-130,24]].map(a=>C(a[0],a[1],a[2],HAIR)).join("")+`</g>`};
+const gold=()=>"";const _g=()=>`<circle cx="-18.200" cy="-107.500" r="3.200" fill="none" stroke="#f0b429" stroke-width="1.200"/><circle cx="18.200" cy="-107.500" r="3.200" fill="none" stroke="#f0b429" stroke-width="1.200"/>`+C(-18.200,-111.500,1.200,"#f0b429")+C(18.200,-111.500,1.200,"#f0b429");
+const cap="M-18-123C-21-143-9-152 1-152C14-152 21-142 18-123C16-131 11-136 5-138C1-139-3-137-5-134C-9-136-14-131-18-123Z";
+const bobL=q=>{const d=`M${q*17}-129C${q*24}-118 ${q*26}-106 ${q*27}-97C${q*28}-91 ${q*22}-88 ${q*16}-92C${q*13}-95 ${q*12}-100 ${q*12}-103L${q*15}-122Z`;return F(d,HAIR)+shade(d)+L(`M${q*21}-112C${q*23}-106 ${q*23}-100 ${q*21}-96`,"#ffffff38",1.1)};
+const jas=(x,y)=>[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${y-3}" rx="1.700" ry="2.700" fill="#fffaf0" transform="rotate(${a} ${x} ${y})"/>`).join("")+C(x,y,1.300,"#f0b429");
+const hairFront=()=>{const k=lk();if(!k)return hairFront0();
+ if(k===1)return F(cap,HAIR)+L("M-3-149C-9-147-14-142-16-135","#ffffff55",1.200)+L("M-17.500-121C-19-115-19-110-18-106","#2f2d73",2)+L("M17.500-121C19-115 19-110 18-106","#2f2d73",2)+jas(8,-161)+jas(-1,-166)+jas(15,-157)+gold();
+ if(k===2)return bobL(-1)+bobL(1)+F("M-19-124C-21-144-9-153 1-153C14-153 21-143 19-124C14-132 6-136 0-136C-8-136-14-131-19-124Z",HAIR)+L("M-5-149C-11-147-15-142-17-135","#ffffff55",1.200)+L("M10-148l7 6","#f0b429",2.200)+gold();
+ return [[-11,-145,8.500],[1,-150,9],[13,-145,8.500],[-21,-124,7],[21,-124,7],[-23,-108,6.500],[23,-108,6.500]].map(a=>C(a[0],a[1],a[2],HAIR)+C(a[0]-2,a[1]-2,a[2]*.35,"#ffffff2a")).join("")+gold()};
+const head=()=>hairBack()+face()+hairFront();
+const hand=(x,y,a=0)=>`<g class="joint" transform="translate(${x} ${y}) rotate(${a})">`+F("M-4 5Q-6-2-4.600-6L4.600-6Q6 0 4 5Q0 7-4 5Z",SKIN)+L("M-3.300-5L-3.800-13M-1.100-6L-1.200-15.500M1.200-6L1.400-15M3.400-5L4.100-12","#f4c3a0",2.400)+L("M4 2Q8-1 8.500-5.500","#f4c3a0",3)+`</g>`;
+const limb=(d,c,w)=>L(d,c,w)+L(d,"#00000012",w*.45);
+const woman=(x,y,k=1,{top=OUT[(S&&S.look)||0],wave=false,phone=false,extra=""}={})=>{
+ const down=q=>limb(`M${q*33}-76Q${q*46}-58 ${q*46}-38`,top,15)+limb(`M${q*46}-38L${q*39} 8`,"#f4c3a0",8.500);
+ const right=wave?limb("M33-76Q46-62 55-57",top,14)+at(55,-57,limb("M0 0L6-36","#f4c3a0",8.500)+hand(7,-44,8),"wave")
+  :phone?limb("M33-76Q48-60 46-40",top,15)+limb("M46-40L18-48","#f4c3a0",8.500)+R(2,-68,17,30,HR,4)+R(4,-65,13,23,"#bcd6fb",2)+F("M15-52Q22-52 22-46Q20-41 15-43Z",SKIN)+L("M17-52L6-56M17-48.500L5-51.500M17-45L7-47","#f4c3a0",2.800):down(1);
+ return `<g class="joint" transform="translate(${x} ${y}) scale(${k})"><g class="breath">`+at(0,-98,`<g class="joint" transform="translate(0 98)">${hairBack()}</g>`,"tilt")
+  +down(-1)+F("M-9-93C-20-91-36-90-38-73C-39-58-30-42-25-30L-31 2H31L25-30C30-42 39-58 38-73C36-90 20-91 9-93Q0-77-9-93Z",top)
+  +F("M-9-93C-20-91-36-90-38-73C-39-58-30-42-25-30L-31 2H31L25-30C30-42 39-58 38-73C36-90 20-91 9-93Q0-77-9-93Z","url(#gShade)")
+  +F("M-9-93Q0-76 9-93Q4-90 0-90T-9-93Z",SKIN)+L("M-10-93Q0-75 10-93","#ffffff66",1.4)+L("M-23-44Q-20-36-24-28M23-44Q20-36 24-28","#00000018",1.6)
+  +F("M-22-86C-30-70-24-44-30 2H-17C-13-30-14-62-8-89Z","#ffd3ea")+L("M-19-82C-24-60-20-36-23 0","#fff3cf",1.6)+L("M-20-4h-7","#e9a7cf",3)+right+extra+at(0,-98,`<g class="joint" transform="translate(0 98)">${face()}${hairFront()}</g>`,"tilt")+`</g></g>`};
+const figure=(x,foot,k=1,o={})=>woman(x,180,k*1.04,o.top===P?{...o,top:OUT[lk()]}:o);
+const seated=(x,y,top)=>woman(x,170,.93,{top:top===P?OUT[lk()]:(top||OUT[lk()])});
+document.documentElement.insertAdjacentHTML("beforeend",`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gSkin" x1="0" y1="0" x2="1" y2=".3"><stop offset="0" stop-color="#f4c3a0"/><stop offset=".6" stop-color="#f4c3a0"/><stop offset="1" stop-color="#f4c3a0"/></linearGradient><linearGradient id="gHair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3880"/><stop offset=".45" stop-color="#2f2d73"/><stop offset="1" stop-color="#2a2865"/></linearGradient><linearGradient id="gShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".05"/></linearGradient><radialGradient id="gBlush"><stop offset="0" stop-color="#e46f7c" stop-opacity=".4"/><stop offset="1" stop-color="#e46f7c" stop-opacity="0"/></radialGradient></defs></svg>`);
 const spark=(x,y,c=YL,cl="")=>`<path class="tw ${cl}" d="M${x} ${y-9}l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="${c}"/>`;
-const pouch=(x,y)=>`<g transform="translate(${x} ${y})">${R(-42,0,84,56,P,16)}${L("M-22 0q0-24 22-24t22 24",P,6)}${R(-42,14,84,6,"#8d1f4b",2)}${C(0,34,8,PL)}</g>`;
+const pouch=(x,y)=>`<g transform="translate(${x} ${y})">${R(-42,0,84,56,P,16)}${L("M-22 0q0-24 22-24t22 24",P,6)}${R(-42,14,84,6,"#2f2d73",2)}${C(0,34,8,PL)}</g>`;
 const SCENES={
- hello:()=>C(160,96,70,PL)+`<g class="fl">${woman(160,70)}</g><g class="fl2">${pouch(248,104)}</g>`+spark(78,50)+spark(236,40,P,"d2")+spark(92,128,GR,"d3"),
- pack:()=>`<g class="drop">${R(132,48,30,44,"#fff",12)}${L("M147 56v28",PK)}</g><g class="drop d2">${R(166,48,26,30,BL,8)}</g><g class="drop d3">${C(150,66,12,GR)}</g>`+pouch(160,110)+spark(70,60)+spark(250,100,P,"d2"),
- Class:()=>R(40,26,150,86,"#2f6b5a")+L("M60 50h70M60 68h100M60 86h54","#fff",3)+`<g class="fl">${woman(238,70,BL)}</g>`+R(40,142,240,10,"#c98a5a",4),
- Exam:()=>`<g class="ride">${woman(96,66)}</g>`+R(60,130,150,10,"#c98a5a",4)+R(108,112,56,18,"#fff",3)+L("M116 121h38",PK,2)+`<g class="sw">${L("M168 122l20-30",YL,7)}</g>`+C(250,56,30,"#fff")+L("M250 56V36",P)+`<g class="spin">${C(250,56,22,"none")}${L("M250 56l16 8",HR,3)}</g>`,
- Travel:()=>C(262,40,18,YL,"tw")+`<g class="ride">${R(58,52,190,78,P,18)}${R(74,66,38,30,"#dcecff",5)}${R(122,66,38,30,"#dcecff",5)}${R(170,66,38,30,"#dcecff",5)}${C(93,86,9,SK)}${R(218,66,20,52,PL,5)}</g><g class="spin">${C(98,134,15,HR)}${L("M98 122v24M86 134h24","#fff",3)}</g><g class="spin">${C(208,134,15,HR)}${L("M208 122v24M196 134h24","#fff",3)}</g>`+L("M10 158h300",HR,4,"road"),
- Office:()=>woman(104,64,"#5b6bb5")+R(40,134,240,10,"#c98a5a",4)+R(150,90,76,44,HR,5)+R(156,96,64,32,"#dcecff",2)+R(244,108,24,26,P,5)+L("M250 100q-6-8 0-16",PK,3,"steam")+L("M262 100q-6-8 0-16",PK,3,"steam d2"),
- Event:()=>`<g class="fl">${C(70,58,24,P)}${L("M70 82q-10 30 6 60",HR,1.5)}</g><g class="fl2">${C(250,50,24,BL)}${L("M250 74q10 30-8 60",HR,1.5)}</g><g class="fl">${C(214,82,18,YL)}${L("M214 100q-8 22 2 42",HR,1.5)}</g>`+woman(150,74)+spark(112,40)+spark(188,34,GR,"d2"),
- Home:()=>`<path d="M84 78L160 26l76 52z" fill="${P}"/>`+R(98,76,124,78,"#fff",4)+R(114,92,30,28,YL,4,"tw")+R(168,98,34,56,BL,4)+L("M40 154h240",GR,8)+L("M205 44v-16q-8-8 0-16",PK,3,"steam"),
- breathe:()=>C(160,90,62,PK,"ripple")+C(160,90,42,PL)+`<g class="fl">${woman(160,64)}</g>`,
- washroom:()=>R(112,20,96,140,BL,6)+R(118,26,84,134,"#eef5ff",3)+R(118,26,84,134,P,3,"door")+C(190,94,5,YL)+`<g class="ride">${woman(62,70)}</g>`+L("M222 92h34m-12-12l12 12-12 12",P,6),
- stain:()=>`<g class="sw">${woman(112,58,"#5b6bb5")}${L("M86 112q26 18 52 0",YL,13)}</g>`+R(196,44,46,16,HR,5)+R(230,56,12,18,HR,3)+`<g class="drop">${C(236,98,6,BL)}</g><g class="drop d2">${C(226,98,5,BL)}</g><g class="drop d3">${C(246,98,5,BL)}</g>`,
- chat:()=>R(116,18,88,144,HR,18)+R(123,30,74,118,"#fff",8)+`<g class="msg">${R(130,46,48,22,PL,10)}</g><g class="msg d2">${R(144,78,46,22,P,10)}</g><g class="msg d3">${R(130,110,54,22,PL,10)}</g>`+C(64,90,26,GR,"fl")+C(260,80,26,BL,"fl2")+spark(260,140),
+ hello:()=>C(150,92,74,PL)+figure(138,170,1,{wave:true})+`<g class="fl2">${pouch(232,110)}</g>`+spark(62,48)+spark(246,44,P,"d2")+spark(70,130,GR,"d3"),
+ pack:()=>`<g class="drop">${R(172,48,30,44,"#fff",12)}${L("M187 56v28",PK)}</g><g class="drop d2">${R(206,48,26,30,BL,8)}</g><g class="drop d3">${C(190,66,12,GR)}</g>`+figure(88,170,1,{top:"#7a4fd0"})+pouch(200,110)+spark(270,56),
+ Class:()=>R(32,24,150,88,"#2f6b5a")+L("M52 48h70M52 66h100M52 84h54","#fff",3)+figure(234,170,.98,{top:"#2f2d73",wave:true})+L("M178 70l30 8","#c98a5a",4),
+ Exam:()=>seated(112,128,P)+R(64,128,170,9,"#c98a5a",4)+L("M78 137v34M220 137v34","#c98a5a",6)+R(110,121,52,7,"#fff",2)+C(262,52,30,"#fff")+L("M262 52V32",P)+`<g class="spin">${C(262,52,22,"none")}${L("M262 52l16 8",HR,3)}</g>`,
+ Travel:()=>C(262,40,18,YL,"tw")+`<g class="ride">${R(58,52,190,78,P,18)}${R(74,66,38,30,"#dcecff",5)}${R(122,66,38,30,"#dcecff",5)}${R(170,66,38,30,"#dcecff",5)}<path d="M84 96q9-16 18 0z" fill="#7a4fd0"/><g class="joint" transform="translate(93 130) scale(.42)">${head()}</g>${R(218,66,20,52,PL,5)}</g><g class="spin">${C(98,134,15,HR)}${L("M98 122v24M86 134h24","#fff",3)}</g><g class="spin">${C(208,134,15,HR)}${L("M208 122v24M196 134h24","#fff",3)}</g>`+L("M10 158h300",HR,4,"road"),
+ Office:()=>seated(100,130,"#7a4fd0")+R(40,130,240,9,"#c98a5a",4)+L("M54 139v32M266 139v32","#c98a5a",6)+R(150,86,76,44,HR,5)+R(156,92,64,32,"#dcecff",2)+R(244,104,24,26,P,5)+L("M250 96q-6-8 0-16",PK,3,"steam")+L("M262 96q-6-8 0-16",PK,3,"steam d2"),
+ Event:()=>`<g class="fl">${C(70,58,24,P)}${L("M70 82q-10 30 6 60",HR,1.5)}</g><g class="fl2">${C(258,50,24,BL)}${L("M258 74q10 30-8 60",HR,1.5)}</g><g class="fl">${C(222,82,18,YL)}${L("M222 100q-8 22 2 42",HR,1.5)}</g>`+figure(150,170,.95,{wave:true})+spark(112,40)+spark(192,30,GR,"d2"),
+ Home:()=>`<path d="M140 78L216 26l76 52z" fill="${P}"/>`+R(154,76,124,78,"#fff",4)+R(170,92,30,28,YL,4,"tw")+R(224,98,34,56,BL,4)+L("M30 164h260",GR,7)+figure(88,164,.9,{walk:true}),
+ breathe:()=>C(160,90,70,PK,"ripple")+C(160,90,52,PL)+figure(160,166,.9),
+ washroom:()=>R(196,18,86,146,BL,6)+R(202,24,74,140,"#eef5ff",3)+R(202,24,74,140,P,3,"door")+C(266,96,5,YL)+L("M20 165h280","#e9dbe2",5)+`<g class="approach">${figure(70,165,.95,{walk:true})}</g>`,
+ stain:()=>figure(112,170,1,{top:"#7a4fd0",extra:`<path d="M-27-26Q0-16 27-26L32 2H-32Z" fill="${YL}"/>${L("M-27-26Q0-14 27-26M-4-19l-7 19M5-19l8 19","#d99a1e",3)}`})+R(196,44,46,16,HR,5)+R(230,56,12,18,HR,3)+`<g class="drop">${C(236,98,6,BL)}</g><g class="drop d2">${C(226,98,5,BL)}</g><g class="drop d3">${C(246,98,5,BL)}</g>`,
+ chat:()=>R(178,18,88,144,HR,18)+R(185,30,74,118,"#fff",8)+`<g class="msg">${R(192,46,48,22,PL,10)}</g><g class="msg d2">${R(206,78,46,22,P,10)}</g><g class="msg d3">${R(192,110,54,22,PL,10)}</g>`+figure(96,170,1,{phone:true})+spark(286,140),
  map:()=>L("M20 60h280M20 124h280M90 10v160M222 10v160","#fff",16)+L("M60 150Q90 100 158 108",P,4,"road")+C(160,108,24,PK,"ripple")+`<g class="fl"><path d="M160 108c-20-26-30-36-30-54a30 30 0 0160 0c0 18-10 28-30 54z" fill="${P}"/>${C(160,52,11,"#fff")}</g>`,
  safe:()=>`<g class="fl"><path d="M160 24l58 22v38c0 38-26 62-58 76-32-14-58-38-58-76V46z" fill="${P}"/>${L("M134 90l18 18 34-38","#fff",10)}</g>`+spark(70,60)+spark(250,70,GR,"d2")+spark(240,138,P,"d3")
 };
-function art(name){const d=el("div");d.innerHTML=`<svg class="art" viewBox="0 0 320 180" role="img" aria-label="Illustration: ${name}">${SCENES[name]()}</svg>`;return d.firstChild}
-const ICONS={home:"M3 11l9-8 9 8M5 10v10h14V10",cal:"M4 6h16v14H4zM4 10h16M8 3v5M16 3v5",sos:"M12 3a9 9 0 100 18 9 9 0 000-18zM12 8v5M12 16.5v.1",pin:"M12 21s-7-7-7-12a7 7 0 0114 0c0 5-7 12-7 12zM12 7a2 2 0 100 4 2 2 0 000-4",user:"M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-5 4-7 8-7s8 2 8 7",compass:"M12 3a9 9 0 100 18 9 9 0 000-18zM15.5 8.5l-2 5-5 2 2-5z",wind:"M3 9h11a3 3 0 10-3-3M3 14h15a3 3 0 11-3 3",chat:"M4 5h16v11H9l-5 4z",eye:"M3 3l18 18M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z",bag:"M5 8h14l-1 13H6zM9 8a3 3 0 016 0",book:"M5 4h13v16H7a2 2 0 01-2-2zM9 8h6",gear:"M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",leaf:"M5 19C5 9 11 4 20 4c0 10-6 15-15 15zM5 19l8-8",check:"M4 13l5 5L20 6",heart:"M12 20S3 14 3 8.500a4.500 4.500 0 019-1 4.500 4.500 0 019 1C21 14 12 20 12 20z",star:"M12 3l2.700 5.700 6.300.800-4.600 4.300 1.200 6.200-5.600-3.100-5.600 3.100 1.200-6.200L3 9.500l6.300-.800z"};
+const BACKS={hello:["#e8fbf7","#fff1d6"],pack:["#efeaff","#ffe4ec"],Class:["#e6f2ff","#fff6d8"],Exam:["#f1eaff","#e4fbf1"],Travel:["#dff4ff","#fff0dc"],Office:["#e4faf4","#eef0ff"],Event:["#fff0f6","#fff7d1"],Home:["#eafbe7","#e6f4ff"],breathe:["#e3fbf8","#efeaff"],washroom:["#e9f3ff","#f4ecff"],stain:["#fff5da","#e6f7ff"],chat:["#f0ecff","#e2fbf4"],map:["#e3f7e6","#e6f1ff"],safe:["#efeaff","#e0fbf6"]};
+const leaf=(x,y,a,k,c)=>`<path transform="translate(${x} ${y}) rotate(${a}) scale(${k})" d="M0 0C-11-16-9-38 0-54C9-38 11-16 0 0Z" fill="${c}"/>`;
+const bloom=(x,y,r)=>[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${y-r*.75}" rx="${r*.5}" ry="${r*.75}" fill="#ff8fc8" transform="rotate(${a} ${x} ${y})"/>`).join("")+C(x,y,r*.42,"#ffb347");
+const plants=(x,y,k=1)=>`<g class="fl2" transform="translate(${x} ${y}) scale(${k})">`+leaf(-8,4,-32,1.05,"#f0589f")+leaf(8,4,26,1.15,"#f77fbb")+leaf(0,4,-4,1.3,"#f0589f")+C(-20,10,22,"#8d6fe3")+C(16,12,26,"#a58bef")+C(0,18,22,"#8d6fe3")+bloom(-10,-2,6)+bloom(16,-4,7)+bloom(2,8,5)+`</g>`;
+function decor(name){const id="bg-"+name;return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde5f8"/><stop offset="1" stop-color="#e8ecff"/></linearGradient></defs><rect width="320" height="180" fill="url(#${id})"/>`+C(284,40,34,"#ffffff88","fl")+C(30,50,26,"#ffffff77","fl2")+plants(22,186,.95)+plants(300,190,.9)}
+function art(name){const d=el("div");d.innerHTML=`<svg class="art" viewBox="0 0 320 180" role="img" aria-label="Illustration: ${name}">${decor(name)}${SCENES[name]()}</svg>`;return d.firstChild}
+const ICONS={calc:"M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01",share:"M18 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.600 13.500l6.800 4M15.400 6.500l-6.800 4",lock:"M6 11h12v10H6zM8 11V8a4 4 0 018 0v3",drop:"M12 3C9 8 6 11 6 15a6 6 0 0012 0c0-4-3-7-6-12z",home:"M3 11l9-8 9 8M5 10v10h14V10",cal:"M4 6h16v14H4zM4 10h16M8 3v5M16 3v5",sos:"M12 3a9 9 0 100 18 9 9 0 000-18zM12 8v5M12 16.5v.1",pin:"M12 21s-7-7-7-12a7 7 0 0114 0c0 5-7 12-7 12zM12 7a2 2 0 100 4 2 2 0 000-4",user:"M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-5 4-7 8-7s8 2 8 7",compass:"M12 3a9 9 0 100 18 9 9 0 000-18zM15.5 8.5l-2 5-5 2 2-5z",wind:"M3 9h11a3 3 0 10-3-3M3 14h15a3 3 0 11-3 3",chat:"M4 5h16v11H9l-5 4z",eye:"M3 3l18 18M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z",bag:"M5 8h14l-1 13H6zM9 8a3 3 0 016 0",book:"M5 4h13v16H7a2 2 0 01-2-2zM9 8h6",gear:"M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",leaf:"M5 19C5 9 11 4 20 4c0 10-6 15-15 15zM5 19l8-8",check:"M4 13l5 5L20 6",heart:"M12 20S3 14 3 8.500a4.500 4.500 0 019-1 4.500 4.500 0 019 1C21 14 12 20 12 20z",star:"M12 3l2.700 5.700 6.300.800-4.600 4.300 1.200 6.200-5.600-3.100-5.600 3.100 1.200-6.200L3 9.500l6.300-.800z"};
 function ic(n){const d=el("i");d.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;return d}
 /* ---------- companion, rescue, calm, calendar, badges, hide ---------- */
 let presetDate="", month=0, spot="", stepNo=0, timer=null;
-function hamster(cls=""){const s=el("div",{class:"ham "+cls});s.innerHTML='<svg viewBox="0 0 120 120" role="img" aria-label="Poppy the hamster"><circle cx="30" cy="30" r="15" fill="#c98a5a"/><circle cx="90" cy="30" r="15" fill="#c98a5a"/><circle cx="30" cy="30" r="8" fill="#f4a9b8"/><circle cx="90" cy="30" r="8" fill="#f4a9b8"/><ellipse cx="60" cy="68" rx="47" ry="44" fill="#e9b27c"/><ellipse cx="60" cy="82" rx="33" ry="29" fill="#fff3e4"/><circle class="eye" cx="44" cy="56" r="5.5" fill="#2b1b16"/><circle class="eye" cx="76" cy="56" r="5.5" fill="#2b1b16"/><circle cx="32" cy="70" r="7" fill="#f4a9b8" opacity=".8"/><circle cx="88" cy="70" r="7" fill="#f4a9b8" opacity=".8"/><ellipse cx="60" cy="66" rx="4" ry="3" fill="#b5555f"/><path d="M52 73q4 6 8 0q4 6 8 0" fill="none" stroke="#7a3b32" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="45" cy="93" rx="9" ry="7" fill="#e9b27c"/><ellipse cx="75" cy="93" rx="9" ry="7" fill="#e9b27c"/></svg>';return s}
-function party(){for(let i=0;i<24;i++){const c=el("span",{class:"conf"},"●");c.style.left=Math.random()*95+"vw";c.style.color=["#b32d62","#ffcf5a","#6cc3a0","#7aa7e8"][i%4];c.style.animationDelay=Math.random()*.6+"s";document.body.append(c);setTimeout(()=>c.remove(),3200)}}
+function guide(cls=""){const d=el("div",{class:"face "+cls});d.innerHTML=`<svg viewBox="-32 -158 64 64" role="img" aria-label="Your guide"><clipPath id="round"><circle cx="0" cy="-126" r="32"/></clipPath><g clip-path="url(#round)">${C(0,-126,32,PL)}${woman(0,0)}</g></svg>`;return d}
+function party(){for(let i=0;i<24;i++){const c=el("span",{class:"conf"},"●");c.style.left=Math.random()*95+"vw";c.style.color=["#2f2d73","#d8dce4","#8fa0a0","#9aa8bf"][i%4];c.style.animationDelay=Math.random()*.6+"s";document.body.append(c);setTimeout(()=>c.remove(),3200)}}
+const TYPES={College:["🎓","#2f2d73"],Office:["💼","#3d3a85"],Travel:["✈️","#f0589f"],Exam:["📝","#2f2d73"],Event:["🎉","#2f2d73"]};
+const look=n=>TYPES[n]||["⭐","#f0589f"];
+const daysTo=d=>Math.round((new Date(d+"T12:00")-new Date(day()+"T12:00"))/864e5);
+const when=d=>{const n=daysTo(d);return n===0?"Today":n===1?"Tomorrow":"In "+n+" days"};
+const nice=d=>new Date(d+"T12:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+function monthCal(offset,selected,pick,move){const n=new Date(),first=new Date(n.getFullYear(),n.getMonth()+offset,1),len=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+  const iso=d=>first.getFullYear()+"-"+String(first.getMonth()+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+  const cells=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((x,i)=>el("small",{class:i%6?"":"we"},x));for(let i=0;i<first.getDay();i++)cells.push(el("span"));
+  for(let d=1;d<=len;d++){const k=iso(d),ps=S.plans.filter(x=>x.date===k),b=el("button",{type:"button",class:[ps.length?"has":"",k===day()?"today":"",k===selected?"sel":"",k<day()?"past":""].join(" "),disabled:!ps.length&&k<day(),"aria-label":nice(k)+(ps.length?", "+ps.map(p=>p.typeName).join(", "):""),onclick:()=>pick(k)},el("b",{},String(d)),el("em",{},ps.slice(0,2).map(p=>look(p.typeName)[0]).join("")));
+    if(ps.length)b.style.setProperty("--c",look(ps[0].typeName)[1]);cells.push(b)}
+  return el("div",{class:"month"},el("div",{class:"mhead"},btn("‹",()=>move(-1)),el("strong",{},first.toLocaleDateString("en-IN",{month:"long",year:"numeric"})),btn("›",()=>move(1))),el("div",{class:"cal"},cells))}
 const nextPlan=()=>S.plans.filter(p=>p.date>=day()).sort((a,b)=>a.date.localeCompare(b.date))[0];
 const ready=p=>p&&p.items.length?Math.round(100*p.items.filter(i=>i.done).length/p.items.length):0;
 const tile=(icon,label,fn)=>el("button",{type:"button",class:"tile",onclick:fn},ic(icon),label);
 const SPOTS={Class:["Class","Tell your teacher you need the washroom. You do not have to give a reason."],Exam:["Exam","Raise your hand and tell the invigilator you need the washroom."],Travel:["Travel","Ask about the next stop, or look for the station washroom."],Office:["Office","Take your bag or pouch. A colleague or the front desk may have a pad."],Event:["Event","Quietly ask a friend, the host or venue staff."],Home:["Home","Go to the washroom and take your kit with you."]};
 const stepsFor=w=>[["breathe","You're okay","This happens to many people. Take one slow breath."],["washroom","Step away",SPOTS[w][1]],["pack","Get a product",S.bag>0?"You noted "+S.bag+" in your bag. Use one now.":"Your bag count is zero. Ask someone you trust or try a pharmacy. Folded tissue can help for a short while."],["stain","Check your clothes","Tie a jacket or scarf around your waist. Rinse stains with cold water when you can."],["chat","Ask for help if you want","You can send your code message to someone you trust."]];
-function hide(){const o=el("div",{class:"disguise"});const list=["Milk","Bread","Tomatoes","Dish soap","Phone recharge"];
+function hide(){TTS?.cancel();const o=el("div",{class:"disguise"});const list=["Milk","Bread","Tomatoes","Dish soap","Phone recharge"];
   const back=el("p",{class:"mut",ondblclick:()=>{o.remove();document.title="PeriodEase prototype";if(S.pin){locked=true;render()}}},"Last edited today");
   o.replaceChildren(el("h1",{},"Groceries"),...list.map(t=>el("label",{class:"row"},el("input",{type:"checkbox"}),el("span",{},t))),back);document.title="Notes";document.body.append(o)}
 const BADGES=[["leaf","First plan",()=>S.plans.length>0],["bag","Fully packed",()=>S.plans.some(p=>ready(p)===100)],["heart","Help circle",()=>S.contacts.length>0],["pin","Safe spot",()=>S.places.length>0],["star","Rescue done",()=>S.rescued>0],["cal","Three plans",()=>S.plans.length>=3]];
@@ -246,7 +542,7 @@ Object.assign(views,{
 home(){presetDate="";const p=nextPlan(),r=ready(p),h=new Date().getHours();
   const say=S.bag<=1?"Your bag is running low. Add a pad or two before you go.":p?(r===100?"You're all packed for your "+p.typeName.toLowerCase()+". Go you!":"Your "+p.typeName.toLowerCase()+" is coming. Shall we pack?"):"No plans yet. Tell me where you're going.";
   const count=n=>{S.bag=Math.max(0,Math.min(20,S.bag+n));save();render()};
-  return [h1(h<12?"Good morning":h<17?"Good afternoon":"Good evening"),art(p&&SCENES[p.typeName]?p.typeName:"hello"),el("div",{class:"hero"},hamster(),el("div",{class:"bubble"},say)),
+  return [h1(h<12?"Good morning":h<17?"Good afternoon":"Good evening"),art(p&&SCENES[p.typeName]?p.typeName:"hello"),el("div",{class:"hero"},guide(),el("div",{class:"bubble"},say)),
   due().map(x=>card(el("strong",{},"Reminder: you have a plan coming up"),el("p",{},x.typeName+" on "+x.date),btn("Open checklist",()=>go("plan",x.id)))),
   btn("It's Started",()=>{spot="";go("rescue")},"p big pulse"),
   card(el("div",{class:"split"},Object.assign(el("div",{class:"ring"},el("b",{},p?r+"%":"–")),{style:"--v:"+r}),el("div",{},el("strong",{},p?p.typeName+" · "+p.date:"Ready meter"),mut(p?"Packed for your next plan":"Add a plan to start"),btn(p?"Pack now":"Add a plan",()=>go(p?"plan":"edit",p?.id),"p")))),
@@ -255,25 +551,33 @@ home(){presetDate="";const p=nextPlan(),r=ready(p),h=new Date().getHours();
   mut("Hide screen shows a grocery list. Double-tap “Last edited today” to come back.")]},
 rescue(){if(!spot)return [h1("Where are you?"),el("div",{class:"tiles"},Object.keys(SPOTS).map(k=>el("button",{type:"button",class:"tile",onclick:()=>{spot=k;stepNo=0;render()}},art(k),k))),btn("When should I see a doctor?",()=>go("help"))];
   const all=stepsFor(spot);
-  if(stepNo>=all.length)return [hamster("big2"),h1("Well handled."),el("p",{},"Is there anything else you need?"),btn("Send code message",()=>go("support"),"p big"),btn("Find a place",()=>go("places")),btn("Calm corner",()=>go("calm")),btn("Note what happened",()=>go("history")),btn("Warning signs",()=>go("help"))];
+  if(stepNo>=all.length)return [guide("big2"),h1("Well handled."),el("p",{},"Is there anything else you need?"),btn("Send code message",()=>go("support"),"p big"),btn("Find a place",()=>go("places")),btn("Calm corner",()=>go("calm")),btn("Note what happened",()=>go("history")),btn("Warning signs",()=>go("help"))];
   const [i,t,d]=all[stepNo];
   return [el("div",{class:"bar"},Object.assign(el("u"),{style:"width:"+100*(stepNo+1)/all.length+"%"})),mut("Step "+(stepNo+1)+" of "+all.length+" · "+spot),card(el("div",{class:"step"},art(i),el("h2",{},t),el("p",{},d))),
     btn(stepNo===all.length-1?"Finish":"Done, next",()=>{stepNo++;if(stepNo===all.length){S.rescued++;save();party()}render()},"p big"),btn("Back",()=>{if(stepNo)stepNo--;else spot="";render()}),btn("Warning signs",()=>go("help"))]},
-calm(){const say=el("h2",{style:"text-align:center"},"Breathe in");let t=0;timer=setInterval(()=>{t=(t+1)%14;say.textContent=t<4?"Breathe in":t<8?"Hold":"Breathe out"},1000);
+calm(){const say=el("h2",{style:"text-align:center"},"Breathe in");let t=0;timer=setInterval(()=>{t=(t+1)%14;const cue=t<4?"Breathe in":t<8?"Hold":"Breathe out";if(say.textContent!==cue){say.textContent=cue;speak(cue)}},1000);
   return [h1("Calm corner"),el("div",{class:"orb"}),say,mut("Follow the circle for a minute. If breathing exercises feel uncomfortable, stop and breathe normally."),mut("Severe pain that is not helped by painkillers needs urgent medical advice."),btn("Warning signs",()=>go("help"))]},
-calendar(){presetDate="";const n=new Date(), first=new Date(n.getFullYear(),n.getMonth()+month,1), len=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
-  const iso=d=>first.getFullYear()+"-"+String(first.getMonth()+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
-  const cells=["S","M","T","W","T","F","S"].map(x=>el("small",{},x));for(let i=0;i<first.getDay();i++)cells.push(el("span"));
-  for(let d=1;d<=len;d++){const k=iso(d),p=S.plans.find(x=>x.date===k);cells.push(el("button",{type:"button",class:(p?"has ":"")+(k===day()?"today":""),disabled:!p&&k<day(),onclick:()=>{if(p)go("plan",p.id);else{presetDate=k;go("edit")}}},String(d)))}
-  const list=S.plans.filter(p=>p.date>=day()).sort((a,b)=>a.date.localeCompare(b.date));
-  return [h1("My plans"),card(el("div",{class:"row"},btn("‹",()=>{month--;render()}),el("strong",{style:"flex:1;text-align:center"},first.toLocaleDateString("en-IN",{month:"long",year:"numeric"})),btn("›",()=>{month++;render()})),el("div",{class:"cal"},cells)),
-  mut("Tap a date to add a plan. This is not a period prediction."),list.map(p=>card(el("strong",{},p.typeName+" · "+p.date),mut(ready(p)+"% packed"),btn("Open",()=>go("plan",p.id)))),btn("Add a plan",()=>go("edit"),"p big")]},
-me(){return [h1("Me"),el("div",{class:"hero"},hamster(),el("div",{class:"bubble"},"I keep your plans and notes on this phone.")),
-  card(el("strong",{},S.email||"No account"),mut(S.email?"Signed in":"You can add an email any time."),btn(S.email?"Sign out":"Sign in",()=>{S.email="";S.started=false;render.slide=3;render.stage="";save();render()})),
+calendar(){presetDate="";const up=S.plans.filter(p=>p.date>=day()).sort((a,b)=>a.date.localeCompare(b.date)),nx=up[0],sel=arg||day(),on=S.plans.filter(p=>p.date===sel);
+  const planCard=p=>{const[e,c]=look(p.typeName),x=el("button",{type:"button",class:"plancard",onclick:()=>go("plan",p.id)},el("i",{},e),el("span",{},el("strong",{},p.typeName),el("small",{},nice(p.date)+" · "+ready(p)+"% packed"),el("span",{class:"bar"},Object.assign(el("u"),{style:"width:"+ready(p)+"%"}))),el("em",{},p.date<day()?"Done":when(p.date)));x.style.setProperty("--c",c);return x};
+  const stat=(v,t,c)=>{const x=el("div",{class:"stat"},el("b",{},String(v)),el("small",{},t));x.style.setProperty("--c",c);return x};
+  const quick=Object.entries(TYPES).map(([name,[e,c]])=>{const s=S.situations.find(x=>x.name===name);if(!s)return null;const b=btn(e+" "+name,()=>{S.plans.push({id:uid(),sit:s.id,typeName:s.name,date:sel,note:"",days:s.days,items:s.items.map(t=>({text:t}))});save();party();render()},"chip");b.style.setProperty("--c",c);return b});
+  return [h1("My plans"),
+  el("div",{class:"stats"},stat(up.length,"Upcoming","#2f2d73"),stat(nx?daysTo(nx.date):"–","Days to next","#f0589f"),stat(S.bag,"Pads in bag","#3d3a85")),
+  monthCal(month,sel,k=>{arg=k;render()},m=>{month+=m;render()}),
+  card(el("strong",{},nice(sel)),on.length?on.map(planCard):mut(sel<day()?"Nothing was planned.":"Nothing planned yet. Add with one tap:"),sel<day()?null:el("div",{class:"quick"},quick),sel<day()?null:btn("Add with details",()=>{presetDate=sel;go("edit")},"p big")),
+  h2("Coming up"),up.length?up.map(planCard):[art("pack"),mut("Pick a date above to add your first plan.")],
+  mut("The calendar shows your plans. It does not predict your period.")]},
+me(){return [h1("Me"),el("div",{class:"hero"},guide(),el("div",{class:"bubble"},"I keep your plans and notes on this phone.")),
+  card(el("strong",{},S.email||"No account"),mut(S.email?(authOn()&&!AU?"Your sign-in ended. Sign out and sign in again to use the backup.":"Signed in"):"You can add an email any time."),btn(S.email?"Sign out":"Sign in",()=>{signOut();S.email="";S.started=false;render.slide=3;render.stage="";save();render()})),
   h2("My badges"),el("div",{class:"tiles"},BADGES.map(([i,t,f])=>card(el("div",{class:"badge"+(f()?"":" off")},ic(i),t,mut(f()?"Earned":"Not yet"))))),
   h2("Tools"),el("div",{class:"tiles"},tile("bag","My situations",()=>go("situations")),tile("chat","Support circle",()=>go("support")),tile("pin","Safe places",()=>go("saved")),tile("book","My experiences",()=>go("history")),tile("wind","Calm corner",()=>go("calm")),tile("gear","Settings",()=>go("settings")))]}
 });
 const header=(name,scene)=>{const f=views[name];views[name]=()=>{const n=f();n.splice(1,0,art(scene));return n}};
+const baseEdit=views.edit;
+views.edit=()=>{const nodes=baseEdit(),i=nodes.findIndex(x=>x?.querySelector?.('input[type="date"]'));if(i<0)return nodes;
+  const input=nodes[i].querySelector("input"),box=el("div");let off=0;const n=new Date(),v=new Date(input.value+"T12:00");off=(v.getFullYear()-n.getFullYear())*12+v.getMonth()-n.getMonth();
+  const draw=()=>box.replaceChildren(el("strong",{},"Date: "+nice(input.value)),monthCal(off,input.value,k=>{if(k<day())return;input.value=k;draw()},m=>{off+=m;draw()}));
+  draw();input.hidden=true;nodes.splice(i,1,box,input);return nodes};
 header("places","map");header("calm","breathe");header("unexpected","washroom");header("saved","safe");header("situations","pack");header("settings","safe");
 /* code word message: a short phrase agreed with a friend beforehand */
 const baseSupport=views.support;
@@ -287,43 +591,311 @@ views.plan=()=>{const p=S.plans.find(x=>x.id===arg);if(!p)return views.home();co
   nodes.find(x=>x?.querySelector?.("input[type=checkbox]"))?.addEventListener("change",e=>{if(e.target.type!=="checkbox")return;const v=ready(p);ring.style.setProperty("--v",v);ring.firstChild.textContent=v+"%";if(v===100)party()});
   return nodes};
 
-async function post(url,body){return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}
-/* Get started: email (checked by the server when there is one) or no account at all */
+/* ---- Sign-in (Supabase Auth, email code) ---- */
+const authOn=()=>live&&!!(CFG&&CFG.auth);
+const saveAu=()=>{try{AU?localStorage.setItem(AUK,JSON.stringify(AU)):localStorage.removeItem(AUK)}catch(e){}};
+const setAu=j=>{AU={access:j.access_token,refresh:j.refresh_token,exp:j.expires_at?j.expires_at*1000:Date.now()+(j.expires_in||3600)*1000};saveAu()};
+const sbPost=(path,body,tok)=>fetch(CFG.url+"/auth/v1"+path,{method:"POST",headers:{"Content-Type":"application/json",apikey:CFG.anon_key,...(tok?{Authorization:"Bearer "+tok}:{})},body:JSON.stringify(body)});
+let renewing=null;
+function renewAu(){if(!AU||!authOn())return Promise.resolve(false);
+  return renewing=renewing||sbPost("/token?grant_type=refresh_token",{refresh_token:AU.refresh}).then(async r=>{if(r.ok){setAu(await r.json());return true}if(r.status>=400&&r.status<500){AU=null;SYNC=null;saveAu()}return false}).catch(()=>false).finally(()=>{renewing=null})}
+function signOut(){const t=AU&&AU.access;AU=null;SYNC=null;clearTimeout(pushT);saveAu();if(t&&CFG)sbPost("/logout",{},t).catch(()=>{})}
+/* API call that sends the sign-in token when there is one, and renews it once if it ran out */
+async function api(url,opts={}){
+  if(AU&&AU.exp-Date.now()<60000)await renewAu();
+  const send=()=>fetch(url,{...opts,headers:{"Content-Type":"application/json",...(AU?{Authorization:"Bearer "+AU.access}:{})}});
+  let r=await send();
+  if(r.status===401&&AU&&await renewAu())r=await send();
+  return r}
+const post=(url,body)=>api(url,{method:"POST",body:JSON.stringify(body)});
+/* ---- Encrypted backup: locked on the phone with a passphrase; the server only ever stores ciphertext ---- */
+const ITER=310000;
+const toB64=buf=>{const a=new Uint8Array(buf);let s="";for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
+const fromB64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function keyFor(pass,salt,it){const m=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:it,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+const backupState=()=>{const o=clone(S);for(const k of ["pin","email","started","anon"])delete o[k];return o}; /* the PIN and sign-in stay per device */
+async function seal(){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},SYNC.key,new TextEncoder().encode(JSON.stringify(backupState())));
+  return JSON.stringify({v:1,it:SYNC.it,s:toB64(SYNC.salt),i:toB64(iv),c:toB64(ct)})}
+async function unseal(blob,pass){const o=JSON.parse(blob),it=Math.min(Math.max(o.it|0,100000),2000000),salt=fromB64(o.s),key=await keyFor(pass,salt,it);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:fromB64(o.i)},key,fromB64(o.c));return{state:JSON.parse(new TextDecoder().decode(pt)),key,salt,it}}
+async function getRemote(){const r=await api("/api/me/data");if(r.status===404)return null;if(!r.ok)throw new Error(r.status===401?"signin":"server");return r.json()}
+/* adopt the key from an existing cloud copy, or make a new one. Nothing is sent until the person taps */
+async function openSync(pass){const rem=await getRemote();
+  if(rem){const u=await unseal(rem.blob,pass);SYNC={key:u.key,salt:u.salt,it:u.it,ver:rem.version,exists:true,on:false};return}
+  const salt=crypto.getRandomValues(new Uint8Array(16));SYNC={key:await keyFor(pass,salt,ITER),salt,it:ITER,ver:0,exists:false,on:false}}
+async function push(adopt){const r=await api("/api/me/data",{method:"PUT",body:JSON.stringify({blob:await seal(),version:SYNC.ver})});
+  if(r.status===409){const j=await r.json(),warned=SYNC.clash;SYNC.clash=true;if(adopt){SYNC.ver=j.version;if(warned)return push(true)}return false} /* a clash is only overwritten after the person has been told */
+  if(!r.ok)throw new Error(r.status===401?"signin":"server");
+  SYNC.ver=(await r.json()).version;SYNC.at=Date.now();SYNC.clash=false;return true}
+function schedulePush(){clearTimeout(pushT);if(!SYNC||!SYNC.on||!AU)return;pushT=setTimeout(()=>{if(SYNC&&SYNC.on)push(false).catch(()=>{})},4000)}
+async function wipeAll(){
+  if(AU){try{const r=await api("/api/me",{method:"DELETE"});if(!AU||!r.ok)throw 0}catch(e){alert("Could not delete your account and cloud backup, so nothing was deleted. Check your connection, sign in again if needed, and retry.");return}
+    AU=null;SYNC=null;saveAu()}
+  try{localStorage.removeItem(KEY)}catch(e){}S=fresh();go("home")}
+function syncCard(){
+  if(!authOn()||S.anon)return null;
+  if(!AU)return card(el("strong",{},"Encrypted backup"),mut("Sign in with your email to keep a backup you can restore on another phone. It is locked with a passphrase only you know."));
+  const pass=el("input",{type:"password",autocomplete:"new-password","aria-label":"Backup passphrase",placeholder:"At least 8 characters"}),msg=el("p",{class:"mut",role:"status"});
+  const status=()=>SYNC&&SYNC.clash?"Another device saved newer data. Restore it, or tap Back up now to replace it with this phone's data.":SYNC&&SYNC.on?(SYNC.at?"Last backed up "+new Date(SYNC.at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+". ":"")+"Changes are now backed up automatically.":"";
+  const need=()=>{if(pass.value.length<8){msg.textContent="Use a passphrase of at least 8 characters.";return false}return true};
+  const fail=e=>{msg.textContent=e&&e.name==="OperationError"?"That passphrase does not match your backup.":e&&e.message==="signin"?"Please sign in again.":"Could not reach the server. Try again."};
+  let armed=false;msg.textContent=status();
+  return card(el("strong",{},"Encrypted backup"),
+    mut("Your data is locked on this phone with a passphrase only you know, then stored in the cloud. We cannot read it, and we cannot recover it if you forget the passphrase."),
+    field("Passphrase",pass),
+    btn("Back up now",async()=>{if(!SYNC&&!need())return;msg.textContent="Working…";
+      try{if(!SYNC)await openSync(pass.value);
+        if(SYNC.exists&&!SYNC.on&&!armed){armed=true;msg.textContent="A backup already exists. Tap Back up now again to replace it with this phone's data, or use Restore instead.";return}
+        const ok=await push(true);if(ok)SYNC.on=true;msg.textContent=status()}catch(e){fail(e)}},"p"),
+    sure("Restore from cloud","Tap again to replace this phone's data",async()=>{if(!need())return;msg.textContent="Working…";
+      try{const rem=await getRemote();if(!rem){msg.textContent="No backup found for this account yet.";return}
+        const u=await unseal(rem.blob,pass.value);SYNC={key:u.key,salt:u.salt,it:u.it,ver:rem.version,exists:true,on:false};
+        S=Object.assign(fresh(),u.state,{pin:S.pin,email:S.email,started:true,anon:S.anon});save();clearTimeout(pushT);SYNC.on=true;render()}catch(e){fail(e)}}),
+    msg,
+    sure("Delete my account and backup","Tap again to delete your account",async()=>{msg.textContent="Working…";
+      try{const r=await api("/api/me",{method:"DELETE"});if(!AU||!r.ok)throw 0;AU=null;SYNC=null;saveAu();S.email="";save();render()}catch(e){msg.textContent="Could not delete your account. Try again."}}))}
+/* Get started: email + password (Supabase Auth), or no account at all. Without a server it runs as a demo. */
 function signin(cycle){
+  const real=authOn();
   const msg=el("p",{class:"mut",role:"status"});
   const open=()=>{render.stage="open";render()};
+  const EMAIL=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
   if(render.stage==="code"){const code=el("input",{inputMode:"numeric",maxLength:6,placeholder:"6-digit code",autocomplete:"one-time-code","aria-label":"Code"});
-    return [art("chat"),h1("Check your email"),el("p",{},"Enter the code sent to "+render.email+"."),code,
-      btn("Verify",async()=>{try{const r=await post("/api/auth/verify",{email:render.email,code:code.value.trim()});if(!r.ok){msg.textContent="That code is wrong or has expired.";return}S.email=render.email;save();open()}catch(e){msg.textContent="No connection. Please try again."}},"p big"),
+    return [art("chat"),h1("Enter your OTP"),el("p",{},"Demo mode: no email is sent to "+render.email+"."),card(mut("Your demo OTP"),el("h2",{style:"letter-spacing:.3em;margin:0"},render.demo)),code,
+      btn("Verify",()=>{if(code.value.trim()!==render.demo){msg.textContent="That code is wrong.";return}S.email=render.email;save();open()},"p big"),
       btn("Use a different email",()=>{render.stage="";render()}),msg]}
   if(render.stage==="open")return [art("hello"),h1("You're all set"),el("p",{},S.email?"Signed in as "+S.email:"Using PeriodEase without an account."),field("My cycle (optional)",cycle),
     btn("Open PeriodEase",()=>{S.started=true;S.cycle=cycle.value;view="home";render.stage="";render.slide=0;save();party();render()},"p big pulse")];
   const mail=el("input",{type:"email",placeholder:"you@example.com",autocomplete:"email","aria-label":"Email"});
-  const next=async()=>{const v=mail.value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){msg.textContent="Enter a valid email address.";return}
-    if(!live){S.email=v;save();open();return}
-    msg.textContent="Sending…";
-    try{const r=await post("/api/auth/request",{email:v});if(r.ok||r.status===429){render.email=v;render.stage="code";render()}else msg.textContent="Could not send the code. You can continue without an account."}catch(e){msg.textContent="No connection. You can continue without an account."}};
-  return [art("safe"),h1("Get started"),el("p",{},"Sign in with your email."),field("Email",mail),btn("Continue",next,"p big"),btn("Continue without account",()=>{S.email="";open()},"big"),msg,
-    mut(live?"We use your email only to send the code. Your plans and notes stay on this phone.":"Demo: your email stays on this device and is not checked or sent anywhere.")]}
+  const skip=btn("Continue without account",()=>{signOut();S.email="";open()},"big");
+  if(real){
+    const pw=el("input",{type:"password",placeholder:"Password","aria-label":"Password",autocomplete:"current-password"});
+    const run=async create=>{const v=mail.value.trim().toLowerCase();
+      if(!EMAIL.test(v)){msg.textContent="Enter a valid email address.";return}
+      if(!pw.value){msg.textContent="Enter your password.";return}
+      if(create&&pw.value.length<8){msg.textContent="Use a password of at least 8 characters.";return}
+      msg.textContent=create?"Creating your account…":"Signing in…";
+      try{const r=create?await sbPost("/signup",{email:v,password:pw.value}):await sbPost("/token?grant_type=password",{email:v,password:pw.value}),j=await r.json().catch(()=>({}));
+        if(r.ok&&j.access_token){setAu(j);S.email=v;save();open();return}
+        if(r.ok){msg.textContent="Account created, but it needs email confirmation first. Ask the app owner to turn off \"Confirm email\" in Supabase.";return}
+        const c=j.error_code||"";
+        msg.textContent=c==="invalid_credentials"?"Wrong email or password.":c==="user_already_exists"?"That email already has an account. Tap Sign in.":c==="weak_password"?"Choose a stronger password.":c==="email_not_confirmed"?"This account needs email confirmation first.":(r.status===429||/rate_limit/.test(c))?"Too many attempts. Try again in a little while.":"Could not "+(create?"create the account":"sign in")+". You can continue without an account."
+      }catch(e){msg.textContent="No connection. You can continue without an account."}};
+    return [art("safe"),h1("Get started"),el("p",{},"Sign in, or create an account with your email and a password."),field("Email",mail),field("Password",pw),
+      btn("Sign in",()=>run(false),"p big"),btn("Create account",()=>run(true),"big"),skip,msg,
+      mut("Your email is used only to sign you in. Your plans and notes stay on this phone unless you turn on the encrypted backup. There is no password reset by email, so keep your password safe.")]}
+  const next=()=>{const v=mail.value.trim().toLowerCase();if(!EMAIL.test(v)){msg.textContent="Enter a valid email address.";return}
+    render.email=v;render.demo=String(100000+Math.floor(Math.random()*900000));render.stage="code";render()};
+  return [art("safe"),h1("Get started"),el("p",{},"Sign in with your email."),field("Email",mail),btn("Continue",next,"p big"),skip,msg,
+    mut("Demo: your email stays on this device. The OTP is shown on screen, not emailed.")]}
+/* ---- Cycle tracking: logs stay on this phone; predictions come only from what the person logs ---- */
+const diff=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
+const FLOW=["Spotting","Light","Medium","Heavy"],MOODS=["Happy","Calm","Low","Anxious","Irritable","Tired"],SYMS=["Cramps","Headache","Bloating","Back pain","Fatigue","Cravings","Acne","Nausea"],PAIN=["None","Mild","Moderate","Strong"];
+const ROSE="#f0589f";let cyOff=0,cyDate=null;
+function cyc(){const P=(S.periods||[]).slice().sort((a,b)=>a.start.localeCompare(b.start)),gaps=[];
+  for(let i=1;i<P.length;i++)gaps.push(diff(P[i-1].start,P[i].start));
+  const g=gaps.slice(-6).filter(x=>x>=15&&x<=60),len=g.length?Math.round(g.reduce((a,b)=>a+b,0)/g.length):28,spread=g.length>1?Math.max(...g)-Math.min(...g):0;
+  const pl=P.filter(x=>x.end).map(x=>diff(x.start,x.end)+1).slice(-6),plen=pl.length?Math.round(pl.reduce((a,b)=>a+b,0)/pl.length):5;
+  const last=P[P.length-1]||null,next=last?day(len,last.start):null,w=g.length>1?Math.max(1,Math.ceil(spread/2)):(last?3:0);
+  return{P,gaps:g,len,spread,plen,last,next,w,n:g.length,dayN:last?diff(last.start,day())+1:null}}
+const inPeriod=(c,d=day())=>c.P.some(p=>d>=p.start&&d<=(p.end||day(9,p.start)));
+function ensurePeriod(d){S.periods=S.periods||[];if(inPeriod(cyc(),d))return;
+  const prev=S.periods.filter(p=>p.end&&diff(p.end,d)>=1&&diff(p.end,d)<=2).pop();if(prev){prev.end=d;return}
+  S.periods.push({id:uid(),start:d,end:null})}
+const rec=d=>(S.log=S.log||{},S.log[d]||(S.log[d]={flow:"",mood:[],sym:[],pain:0,note:""}));
+const ringSVG=(L,plen,dayN)=>{const r=86,C=2*Math.PI*r,a=((dayN||1)-.5)/L*2*Math.PI-Math.PI/2;
+  return `<svg viewBox="0 0 220 220" class="dial" aria-hidden="true"><defs><radialGradient id="gd"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fdeaf7"/></radialGradient><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0589f"/><stop offset="1" stop-color="#f99fd0"/></linearGradient></defs><circle cx="110" cy="110" r="103" fill="none" stroke="#f2b8e0" stroke-width="2.500" stroke-dasharray="1 8" stroke-linecap="round"/><circle cx="110" cy="110" r="70" fill="url(#gd)"/><circle cx="110" cy="110" r="${r}" fill="none" stroke="#fbd9ee" stroke-width="20"/><circle class="arc" cx="110" cy="110" r="${r}" fill="none" stroke="${ROSE}" stroke-width="20" stroke-linecap="round" stroke-dasharray="${(C*Math.min(plen,L)/L).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 110 110)"/>`+(dayN?`<circle class="mk" cx="${(110+r*Math.cos(a)).toFixed(1)}" cy="${(110+r*Math.sin(a)).toFixed(1)}" r="12" fill="#fff" stroke="#2f2d73" stroke-width="5"/>`:"")+`</svg>`};
+const untilText=c=>{if(!c.next)return"Log your last period to see a prediction.";const n=diff(day(),c.next);return n>1?"Next period in "+n+" days":n===1?"Next period tomorrow":n===0?"Period expected today":"Period may be late. It was expected "+(-n)+(n===-1?" day":" days")+" ago."};
+function cycCal(c){const n=new Date(),first=new Date(n.getFullYear(),n.getMonth()+cyOff,1),len=new Date(first.getFullYear(),first.getMonth()+1,0).getDate(),
+  k=d=>first.getFullYear()+"-"+String(first.getMonth()+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),per=new Set(),pred=new Set();
+  c.P.forEach(p=>{const e=p.end||day(c.plen-1,p.start);for(let i=0,d=p.start;d<=e&&i<15;i++,d=day(1,d))per.add(d)});
+  if(c.next)for(let i=0;i<3;i++)for(let j=0;j<c.plen;j++)pred.add(day(i*c.len+j,c.next));
+  const cells=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((x,i)=>el("small",{class:i%6?"":"we"},x));for(let i=0;i<first.getDay();i++)cells.push(el("span"));
+  for(let d=1;d<=len;d++){const q=k(d),e=S.log&&S.log[q],cls=[per.has(q)?"per":pred.has(q)?"pred":"",q===day()?"today":"",q===(cyDate||day())?"sel":""].join(" ");
+    cells.push(el("button",{type:"button",class:cls,disabled:q>day(),"aria-label":nice(q)+(per.has(q)?", period":pred.has(q)?", predicted period":""),onclick:()=>{cyDate=q;render()}},el("b",{},String(d)),el("em",{},e&&(e.flow||e.sym.length||e.mood.length||e.note)?"•":"")))}
+  return el("div",{class:"month"},el("div",{class:"mhead"},btn("‹",()=>{cyOff--;render()}),el("strong",{},first.toLocaleDateString("en-IN",{month:"long",year:"numeric"})),btn("›",()=>{cyOff++;render()})),el("div",{class:"cal"},cells),
+    el("div",{class:"legend"},el("span",{class:"lg per"},"Period"),el("span",{class:"lg pred"},"Predicted"),el("span",{class:"lg dt"},"• Logged")))}
+function logCard(d){const e=(S.log&&S.log[d])||{flow:"",mood:[],sym:[],pain:0,note:""},c=cyc(),note=el("p",{class:"mut",role:"status"},"Saved on this phone.");
+  const multi=(arr,k)=>el("div",{class:"quick"},arr.map(x=>{const b=btn(x,()=>{const r=rec(d),i=r[k].indexOf(x);i<0?r[k].push(x):r[k].splice(i,1);save();b.setAttribute("aria-pressed",i<0)},"chip");b.setAttribute("aria-pressed",e[k].includes(x));return b}));
+  const single=(arr,key,get)=>el("div",{class:"quick"},arr.map((x,i)=>{const b=btn(x,()=>{const r=rec(d);if(key==="flow"){r.flow=r.flow===x?"":x;if(r.flow)ensurePeriod(d)}else r.pain=r.pain===i?0:i;save();render()},"chip");b.setAttribute("aria-pressed",get(x,i));return b}));
+  const txt=el("input",{value:e.note,placeholder:"Anything to remember?","aria-label":"Note",onchange:ev=>{rec(d).note=ev.target.value;save()}});
+  return card(el("strong",{},d===day()?"Today, "+nice(d):nice(d)),
+    el("p",{class:"lbl"},"Flow"),single(FLOW,"flow",x=>e.flow===x),el("p",{class:"lbl"},"Mood"),multi(MOODS,"mood"),el("p",{class:"lbl"},"Symptoms"),multi(SYMS,"sym"),
+    el("p",{class:"lbl"},"Pain"),single(PAIN,"pain",(x,i)=>i>0&&e.pain===i),txt,
+    inPeriod(c,d)?null:btn("My period started on this day",()=>{ensurePeriod(d);save();render()},"big"),note)}
+function insights(c){if(c.n<1)return card(el("strong",{},"Insights"),mut("Log two or more periods and your averages appear here. Predictions improve with every cycle you log."));
+  const top=(k)=>{const m={};Object.values(S.log||{}).forEach(r=>(r[k]||[]).forEach(x=>m[x]=(m[x]||0)+1));return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,3)};
+  const reg=c.spread<=4?"Fairly regular":c.spread<=8?"Varies a little":"Varies quite a lot",mx=Math.max(...c.gaps,35);
+  const bars=el("div",{class:"bars"},c.gaps.map(x=>{const b=el("div",{class:"colm"},el("small",{},String(x)),Object.assign(el("u"),{style:"height:"+Math.round(x/mx*90)+"px"}));return b}));
+  const t=top("sym"),m=top("mood");
+  return card(el("strong",{},"Insights"),el("div",{class:"stats"},Object.assign(el("div",{class:"stat"},el("b",{},String(c.len)),el("small",{},"Cycle days")),{style:"--c:#2f2d73"}),Object.assign(el("div",{class:"stat"},el("b",{},String(c.plen)),el("small",{},"Period days")),{style:"--c:"+ROSE}),Object.assign(el("div",{class:"stat"},el("b",{},c.spread+"d"),el("small",{},"Variation")),{style:"--c:#f0589f"})),
+    el("p",{},reg+". Your last "+c.n+(c.n===1?" cycle":" cycles")+":"),lineChart(c),cycleRows(c),
+    t.length?el("p",{},"Most logged symptoms: "+t.map(x=>x[0]+" ×"+x[1]).join(", ")+"."):null,m.length?el("p",{},"Most logged moods: "+m.map(x=>x[0]+" ×"+x[1]).join(", ")+"."):null,
+    c.len<21||c.len>35||c.spread>9?mut("Cycles usually last 21 to 35 days. If yours are often outside this or keep changing a lot, it is worth talking to a doctor."):null)}
+views.cycle=()=>{S.periods=S.periods||[];S.log=S.log||{};const c=cyc(),d=cyDate||day(),inP=c.dayN&&inPeriod(c),L=Math.max(c.len,c.dayN||0);
+  const open=c.P.filter(p=>!p.end).pop();
+  const dial=el("div",{class:"dialbox"},Object.assign(el("div",{class:"dialsvg"}),{innerHTML:ringSVG(L,c.plen,c.dayN)}),
+    el("div",{class:"dialc"},c.dayN?el("small",{},inP?"Period":"Cycle"):null,el("b",{},c.dayN?"Day "+(inP?diff(c.last.start,day())+1:c.dayN):"Welcome"),el("small",{},c.next?untilText(c):"Log your last period")));
+  const win=c.next&&c.w?el("p",{class:"mut"},"Likely between "+nice(day(-c.w,c.next))+" and "+nice(day(c.w,c.next))+"."):null;
+  return [h1("Cycle"),weekStrip(q=>{cyDate=q;render()}),card(circleHero(c,false),win,c.next&&diff(day(),c.next)<=3&&diff(day(),c.next)>=-2?btn("Check my bag and plans",()=>go("calendar"),"p big"):null),
+    open&&inPeriod(c)?btn("Period ended today",()=>{open.end=day();save();render()},"big"):btn("Period started today",()=>{ensurePeriod(day());save();party();render()},"p big"),
+    cycCal(c),logCard(d),insights(c),
+    h2("Logged periods"),c.P.length?c.P.slice().reverse().map(p=>card(el("strong",{},nice(p.start)+(p.end?" to "+nice(p.end):" · ongoing")),sure("Remove","Tap again to remove",()=>{S.periods=S.periods.filter(x=>x!==p);save();render()}))):mut("Nothing logged yet."),
+    !c.P.length?btn("See it with example data",()=>{const st=day(-150);[0,28,57,84,113,141].forEach((o,i)=>{const s0=day(o,st);S.periods.push({id:uid(),start:s0,end:day(4,s0),example:true});rec(day(o+1,st)).flow="Medium";rec(day(o+1,st)).sym=["Cramps"];rec(day(o+2,st)).mood=["Tired"]});save();render()}):null,
+    S.periods.some(p=>p.example)?btn("Remove example data",()=>{S.periods=S.periods.filter(p=>!p.example);S.log={};save();render()}):null,
+    mut("PeriodEase estimates from your own logs. It is not a contraceptive and cannot diagnose anything. Your logs stay on this phone.")]};
+
+
+let wkOff=0;
+function weekStrip(pick){const c=cyc(),t=day(),dow=new Date(t+"T12:00").getDay(),st=day(-dow+7*wkOff,t),per=new Set(),pred=new Set();
+  c.P.forEach(p=>{const e=p.end||day(c.plen-1,p.start);for(let i=0,d=p.start;d<=e&&i<15;i++,d=day(1,d))per.add(d)});
+  if(c.next)for(let i=0;i<3;i++)for(let j=0;j<c.plen;j++)pred.add(day(i*c.len+j,c.next));
+  const lab=wkOff===0?"This week":wkOff===-1?"Last week":wkOff===1?"Next week":wkOff<0?-wkOff+" weeks ago":"In "+wkOff+" weeks";
+  return el("div",{class:"weekwrap"},el("div",{class:"wpill"},el("button",{type:"button","aria-label":"Previous week",onclick:()=>{wkOff--;render()}},"←"),el("span",{},lab),el("button",{type:"button","aria-label":"Next week",onclick:()=>{wkOff++;render()}},"→")),
+   el("div",{class:"week"},[0,1,2,3,4,5,6].map(i=>{const q=day(i,st);return el("button",{type:"button",class:"wd "+(per.has(q)?"per ":pred.has(q)?"pred ":"")+(q===t?"today ":"")+(q===(cyDate||t)?"pick":""),"aria-label":nice(q)+(per.has(q)?", period":pred.has(q)?", predicted period":""),onclick:()=>pick(q)},el("small",{},"SMTWTFS"[i]),el("b",{},String(+q.slice(8))))})))}
+const progress=c=>{const L=Math.max(c.len,c.dayN||0),v=c.dayN?Math.min(100,c.dayN/L*100):0;return el("div",{class:"prog"},el("div",{class:"pt"},Object.assign(el("u"),{style:"width:"+v+"%"}),Object.assign(el("i"),{style:"left:"+v+"%"})),el("small",{},c.dayN?"Day "+c.dayN+" of a "+L+"-day cycle":"Log a period to start your cycle"))};
+function circleHero(c,w){const inP=c.dayN&&inPeriod(c),n=c.next?diff(day(),c.next):null,H=w?300:200,cy=w?222:100,
+  sub=!c.next?"Log your last period":n>1?"Next period in "+n+" days":n===1?"Next period tomorrow":n===0?"Period expected today":"Period may be late",
+  big=c.dayN?String(inP?diff(c.last.start,day())+1:c.dayN):"–";
+  const svg=`<svg viewBox="0 0 300 ${H}" class="chero" role="img" aria-label="Cycle day ${big}. ${sub}">`
+   +(w?`<g class="fl">${leaf(96,168,-38,1.5,"#f0589f")}${leaf(104,172,-12,1.7,"#f77fbb")}${leaf(204,168,38,1.5,"#f0589f")}${leaf(196,172,12,1.7,"#f77fbb")}</g>${woman(150,142,.74,{top:OUT[lk()]})}`:"")
+   +C(150,cy,w?88:86,"#a9cdf0")+C(150,cy,w?74:72,"#bcd9f4")
+   +`<text x="150" y="${cy-22}" text-anchor="middle" font-size="14" font-weight="700" fill="#3d3a85">${inP?"Period day":"Cycle day"}</text><text x="150" y="${cy+20}" text-anchor="middle" font-size="52" font-weight="800" fill="#2f2d73">${big}</text><text x="150" y="${cy+44}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2f2d73">${sub}</text>`
+   +plants(20,H+4,.95)+plants(280,H+6,.9)+`</svg>`;
+  return Object.assign(el("div",{class:"cheroWrap"}),{innerHTML:svg})}
+const smooth=P=>P.map((p,i)=>{if(!i)return"M"+p[0].toFixed(1)+" "+p[1].toFixed(1);const q=P[i-1],m=(q[0]+p[0])/2;return`C${m.toFixed(1)} ${q[1].toFixed(1)} ${m.toFixed(1)} ${p[1].toFixed(1)} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`}).join("");
+function lineChart(c){const A=c.gaps,B=c.P.filter(x=>x.end).map(x=>diff(x.start,x.end)+1).slice(-A.length);
+  if(A.length<2)return mut("Log two or more periods to see your cycle chart.");
+  const W=300,H=120,mx=Math.max(...A,...B,10)+4,n=A.length,pts=a=>a.map((v,i)=>[28+(W-44)*i/Math.max(n-1,1),H-16-(H-34)*v/mx]),pa=pts(A),pb=B.length>1?pts(B):null,lp=pa[pa.length-1];
+  return Object.assign(el("div",{class:"chart"}),{innerHTML:`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cycle length over your last ${n} cycles"><path d="M20 8V${H-14}H${W-6}" fill="none" stroke="#2f2d73" stroke-width="1.4"/><path d="${smooth(pa)}" fill="none" stroke="#f0589f" stroke-width="2.4" stroke-linecap="round"/>${pb?`<path d="${smooth(pb)}" fill="none" stroke="#a58bef" stroke-width="2.4" stroke-linecap="round"/>`:""}<circle cx="${lp[0]}" cy="${lp[1]}" r="5" fill="#fff" stroke="#f0589f" stroke-width="2.6"/><text x="24" y="14" font-size="10" fill="#6d6a9a">days</text></svg>`})}
+function cycleRows(c){const out=[];for(let i=c.P.length-2;i>=0&&out.length<4;i--){const g=diff(c.P[i].start,c.P[i+1].start);out.push(el("div",{class:"crow"},el("span",{},new Date(c.P[i].start+"T12:00").toLocaleDateString("en-IN",{month:"long"})),el("b",{},g+" days")))}return el("div",{class:"crows"},out)}
+function tipsRow(c){const inP=c.dayN&&inPeriod(c),n=c.next?diff(day(),c.next):null,T=[];
+  if(inP)T.push(["Be kind to your body","A warm compress or a slow walk helps many people with cramps."],["Keep a spare handy","Carry an extra pad today, even if the flow feels light."]);
+  else if(n!==null&&n<=3)T.push(["Your period may be close","Pack a pad or two in your bag before you step out."]);
+  else T.push(["Plan ahead, stay calm","Add your trips and exams to Plans and get a packing checklist."]);
+  T.push(["Log how you feel","Mood and symptoms you log make your notes useful at a doctor visit."],["Small habits help","Water, regular meals and some sleep help many people feel steadier."]);
+  return el("div",{class:"tips"},T.map((x,i)=>el("div",{class:"tip t"+i},el("b",{},x[0]),el("span",{},x[1]))))}
+const baseHome=views.home;
+views.home=()=>{const nodes=baseHome(),c=cyc();S.periods=S.periods||[];let inP=c.dayN&&inPeriod(c),
+  hero=card(circleHero(c,true),el("div",{class:"duo"},btn(inP?"Log today":"Log period",()=>{cyDate=day();go("cycle")},"p"),btn("Open Cycle",()=>go("cycle"),"ghost")));hero.classList.add("herocard");
+  const art=nodes[1],plan=art&&!/hello/.test(art.getAttribute("aria-label")||"");
+  if(S.preg){const n=diff(S.preg.lmp,day()),w=Math.floor(n/7);hero=card(el("strong",{},"Pregnancy · week "+(w+1)),mut(w+" weeks "+(n%7)+" days"),btn("Open pregnancy",()=>go("pregnancy"),"p"))}
+  return [nodes[0],weekStrip(q=>{cyDate=q;go("cycle")}),progress(c),hero,...(plan?[nodes[1]]:[]),nodes[2],tipsRow(c),...nodes.slice(3)]};
+const baseMe=views.me;
+views.me=()=>{const n=baseMe(),cur=lk(),row=el("div",{class:"looks"},LOOKS.map((nm,i)=>{const keep=S.look;S.look=i;const g=guide();S.look=keep;
+  return el("button",{type:"button",class:"look"+(i===cur?" on":""),"aria-label":"Guide: "+nm,onclick:()=>{S.look=i;save();render()}},g,el("small",{},nm))}));
+  n.splice(1,0,card(el("strong",{},"Choose your guide"),mut("Pick the look you like. She appears on every screen."),row));return n};
+const ARTICLES=[{"slug": "what-is-a-menstrual-cycle", "cat": "Cycle", "mins": 2, "title": "What is a menstrual cycle?", "summary": "Day 1 is the first day of bleeding. The cycle runs until the day before your next period.", "body": ["Your cycle is counted from the first day of one period to the day before the next one. Many adults have cycles somewhere between 21 and 35 days, and it is normal for the length to shift by a few days from month to month.", "Across the cycle, hormone levels rise and fall. This is why mood, energy, skin and cramps can change at different points.", "Logging the first day of every period is the single most useful habit. After a few cycles, your own average gives better predictions than any generic number."], "doctor": "Talk to a doctor if your cycles are often shorter than 21 days or longer than 35 days, or if they suddenly change and stay changed."}, {"slug": "how-long-should-a-period-last", "cat": "Periods", "mins": 2, "title": "How long should a period last?", "summary": "Most periods last between 2 and 7 days. Flow is usually heaviest in the first days.", "body": ["A typical period lasts about 2 to 7 days. The first one or two days are often the heaviest, then the flow gets lighter.", "Flow can be light one month and heavier the next. What matters is your own pattern, so logging flow as Spotting, Light, Medium or Heavy helps you notice real changes."], "doctor": "See a doctor if bleeding regularly lasts longer than 7 days, or if it is much heavier or lighter than your usual."}, {"slug": "why-is-my-period-late", "cat": "Periods", "mins": 3, "title": "Why is my period late?", "summary": "Stress, illness, travel and big routine changes can all shift a period. Pregnancy is one possible reason too.", "body": ["A late period has many possible causes. Stress, being unwell, travel, a big change in sleep, exercise or weight, and some medicines can all move your period by days or longer.", "If you have had sex and your period is late, a home pregnancy test is a simple first step. Tests are most reliable once your period is at least a few days late.", "Irregular cycles that keep happening can be linked to conditions such as PCOS or thyroid problems, which a doctor can check."], "doctor": "Talk to a doctor if you miss three periods in a row, if your cycles stay irregular, or if you also have severe pain, fever or very heavy bleeding."}, {"slug": "period-cramps-what-can-help", "cat": "Wellbeing", "mins": 2, "title": "Period cramps: what can help", "summary": "Heat, gentle movement and rest help many people. Pain that stops you from daily life deserves a doctor's attention.", "body": ["Many people get cramps in the lower belly before or during a period. A warm compress or hot water bag, a slow walk, stretching and rest help some people.", "Over-the-counter pain relief works for some. Use it exactly as the label says, and ask a pharmacist or doctor if you are unsure what is safe for you.", "Logging pain from None to Strong in PeriodEase helps you see a pattern and gives you something clear to show a doctor."], "doctor": "Get medical advice if cramps are severe, are getting worse over time, or stop you from going to school or work."}, {"slug": "period-emergency-kit", "cat": "Wellbeing", "mins": 2, "title": "What to keep in a period emergency kit", "summary": "A small pouch with the basics means a surprise period never ruins your day.", "body": ["Keep a small pouch in your bag at all times. Useful things: 2 to 3 pads or tampons, a spare pair of underwear, a few wipes, a small bag for used products, and a pain relief option that is safe for you.", "Add a dark scarf or light jacket you can tie around the waist, and a pen or small note with your doctor's number.", "Use the Plans tab in PeriodEase to get a packing checklist before a trip, exam or event."], "doctor": ""}, {"slug": "what-to-track", "cat": "Cycle", "mins": 2, "title": "Cycle tracking: what to log", "summary": "Start dates matter most. Flow, mood, symptoms and pain add useful detail.", "body": ["Always log the first day of your period. If you can, also log the last day of bleeding.", "On other days, add flow (Spotting, Light, Medium, Heavy), mood, symptoms such as cramps or headache, and pain. A short note is fine too.", "After two or three cycles you will see your average cycle length and how much it varies. That variation is why PeriodEase shows a window, not just one date."], "doctor": ""}, {"slug": "heavy-bleeding-when-to-call", "cat": "Periods", "mins": 2, "title": "Heavy bleeding: when to call a doctor", "summary": "Know the signs that a period is heavier than expected.", "body": ["Signs that bleeding may be too heavy include soaking through a pad or tampon every hour for several hours in a row, needing to change products at night, passing large clots, or feeling dizzy or very tired.", "Heavy periods can lead to low iron. Feeling unusually weak, breathless or looking pale are reasons to get checked.", "Many causes are treatable, so it is worth getting advice instead of waiting it out."], "doctor": "Seek urgent care if you feel faint, have chest pain or breathlessness, or are soaking through products every hour for several hours."}, {"slug": "pcos-in-simple-words", "cat": "Cycle", "mins": 3, "title": "PCOS in simple words", "summary": "PCOS is a common hormone condition that can cause irregular periods. Only a doctor can diagnose it.", "body": ["PCOS stands for polycystic ovary syndrome. It is a common hormone condition. Signs can include irregular or missed periods, acne, extra hair growth or weight changes, but not everyone has all of them.", "A doctor usually decides based on your history, a physical check, blood tests and sometimes a scan. You cannot confirm PCOS from an app.", "Tracking periods, symptoms and any changes gives a doctor a clearer picture. Balanced meals, regular movement and good sleep support overall health, and treatment is available if you need it."], "doctor": "Talk to a doctor if your periods are often irregular, or you have several of the signs above."}, {"slug": "early-pregnancy-next-steps", "cat": "Pregnancy", "mins": 3, "title": "Missed period: pregnancy signs and next steps", "summary": "A missed period can be an early sign. A test and a doctor visit confirm what is happening.", "body": ["A missed period is often the first sign of pregnancy. Others can include tender breasts, tiredness, nausea and needing to pass urine more often. These can also be caused by other things.", "A home pregnancy test is the quickest first step. Follow the instructions on the pack. If it is positive, or you are unsure, book a visit with a doctor.", "If you are pregnant, a doctor can advise on checkups, tests and what to avoid. PeriodEase has a Pregnancy mode that counts your weeks and keeps a simple checklist."], "doctor": "See a doctor soon if you are pregnant and have severe belly pain, heavy bleeding or fainting."}, {"slug": "eating-around-your-period", "cat": "Wellbeing", "mins": 2, "title": "Eating well around your period", "summary": "Regular meals, water and iron-rich foods help many people feel steadier.", "body": ["Blood loss uses up some iron. Foods such as spinach and other leafy greens, lentils and dal, chickpeas, jaggery, dates and eggs contain iron, and pairing them with something sour like lemon can help your body absorb it.", "Drinking enough water and eating regular meals can help with energy and headaches. Some people find too much salty food adds to bloating.", "If you suspect low iron, ask a doctor for a blood test before starting supplements."], "doctor": ""}, {"slug": "talking-to-a-doctor", "cat": "Wellbeing", "mins": 2, "title": "Talking to a doctor about your period", "summary": "A short checklist so you remember everything in the room.", "body": ["Before the visit, note the first day of your last three periods, how long they lasted and how heavy they were. PeriodEase keeps this in the Cycle tab.", "Write down symptoms, how often they happen, and anything that makes them better or worse. Bring a list of medicines you take.", "It is fine to ask direct questions: what might cause this, what tests are needed, and when should I come back?"], "doctor": ""}],ACATS=["All", "Cycle", "Periods", "Pregnancy", "Wellbeing"];
+const SUB=["library","article","calc","pregnancy","partner","calendar","places","plan","edit"];
+const addD=(d,n)=>day(n,d),dlong=d=>new Date(d+"T12:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+const backBtn=(to,t)=>btn("‹ "+t,()=>go(to),"ghost back");
+const xt=(icon,title,sub,to)=>el("button",{type:"button",class:"xt",onclick:()=>go(to)},ic(icon),el("b",{},title),el("small",{},sub));
+const NOTE="General information only. It is not medical advice and cannot diagnose anything.";
+/* ----- Explore ----- */
+views.explore=()=>[h1("Explore"),
+  el("div",{class:"xgrid"},xt("book","Health Library","Articles in plain words","library"),xt("calc","Calculators","Period, ovulation, due date","calc"),xt("heart","Pregnancy mode","Weeks, trimesters, checklist","pregnancy"),xt("share","Partner sharing","Share only what you choose","partner"),xt("cal","Plans","Trips, exams, events","calendar"),xt("pin","Places","Pharmacies and washrooms","places")),
+  h2("Why PeriodEase?"),
+  card(el("div",{class:"why"},ic("lock"),el("div",{},el("strong",{},"Private by design"),mut("Your logs stay on your phone. Share only what you pick.")))),
+  card(el("div",{class:"why"},ic("drop"),el("div",{},el("strong",{},"Predictions with a window"),mut("Built from your own cycles, so you see a range, not a guess.")))),
+  card(el("div",{class:"why"},ic("bag"),el("div",{},el("strong",{},"Ready for real life"),mut("Plan trips and exams and get a packing checklist.")))),
+  h2("Read next"),...ARTICLES.slice(0,3).map(a=>artCard(a))];
+/* ----- Library ----- */
+let libQ="",libCat="All";
+const artCard=a=>el("button",{type:"button",class:"art-card",onclick:()=>go("article",a.slug)},el("small",{class:"pillc"},a.cat+" · "+a.mins+" min"),el("b",{},a.title),el("span",{},a.summary));
+views.library=()=>{const list=el("div",{class:"artlist"}),draw=()=>{const q=libQ.toLowerCase().trim(),r=ARTICLES.filter(a=>(libCat==="All"||a.cat===libCat)&&(!q||(a.title+a.summary+a.body.join(" ")).toLowerCase().includes(q)));list.replaceChildren(...(r.length?r.map(artCard):[mut("Nothing found. Try another word.")]))};
+  const inp=el("input",{type:"search",placeholder:"Search articles",value:libQ,"aria-label":"Search articles",oninput:e=>{libQ=e.target.value;draw()}});
+  const chips=el("div",{class:"quick"},ACATS.map(c=>{const b=btn(c,()=>{libCat=c;render()},"chip");b.setAttribute("aria-pressed",libCat===c);return b}));draw();
+  return [backBtn("explore","Explore"),h1("Health Library"),inp,chips,list,mut(NOTE)]};
+views.article=()=>{const a=ARTICLES.find(x=>x.slug===arg);if(!a)return views.library();const more=ARTICLES.filter(x=>x.cat===a.cat&&x!==a).slice(0,2);
+  return [backBtn("library","Library"),el("small",{class:"pillc"},a.cat+" · "+a.mins+" min read"),h1(a.title),...a.body.map(t=>el("p",{class:"para"},t)),
+    a.doctor?card(el("strong",{},"When to talk to a doctor"),el("p",{},a.doctor)):null,mut(NOTE),more.length?h2("More to read"):null,...more.map(artCard)]};
+/* ----- Calculators ----- */
+let calcTab="Period";
+views.calc=()=>{const c=cyc();S.calc=S.calc||{};const k=S.calc,last=k.last||(c.last&&c.last.start)||day(-14),cyl=k.cyl||c.len||28,len=k.len||c.plen||5,lmp=k.lmp||(S.preg&&S.preg.lmp)||day(-56);
+  const d1=el("input",{type:"date",value:last,max:day(),"aria-label":"First day of last period",onchange:e=>{k.last=e.target.value;save();render()}}),
+   n1=el("input",{type:"number",min:15,max:60,value:cyl,"aria-label":"Cycle length",onchange:e=>{k.cyl=Math.max(15,Math.min(60,+e.target.value||28));save();render()}}),
+   n2=el("input",{type:"number",min:1,max:15,value:len,"aria-label":"Period length",onchange:e=>{k.len=Math.max(1,Math.min(15,+e.target.value||5));save();render()}}),
+   d2=el("input",{type:"date",value:lmp,max:day(),"aria-label":"First day of last period before pregnancy",onchange:e=>{k.lmp=e.target.value;save();render()}});
+  const tabs=el("div",{class:"quick"},["Period","Ovulation","Due date","Pregnancy weeks"].map(t=>{const b=btn(t,()=>{calcTab=t;render()},"chip");b.setAttribute("aria-pressed",calcTab===t);return b}));
+  let form,res;
+  if(calcTab==="Period"){form=[field("First day of your last period",d1),field("Cycle length (days)",n1),field("Period length (days)",n2)];
+    res=card(el("strong",{},"Your next periods"),...[1,2,3,4,5,6].map(i=>{const s0=addD(last,cyl*i);return el("div",{class:"crow"},el("span",{},dlong(s0)),el("b",{},"to "+nice(addD(s0,len-1))))}),mut("Estimates. Real cycles vary by a few days."))}
+  else if(calcTab==="Ovulation"){const nx=addD(last,cyl),ov=addD(nx,-14);form=[field("First day of your last period",d1),field("Cycle length (days)",n1)];
+    res=card(el("strong",{},"Estimated ovulation"),el("div",{class:"crow"},el("span",{},"Likely around"),el("b",{},dlong(ov))),el("div",{class:"crow"},el("span",{},"Fertile window"),el("b",{},nice(addD(ov,-5))+" to "+nice(addD(ov,1)))),mut("A rough calendar-method estimate. It cannot show when you are fertile for certain, and it is not birth control."))}
+  else if(calcTab==="Due date"){const due=addD(lmp,280+(cyl-28));form=[field("First day of your last period",d2),field("Cycle length (days)",n1)];
+    res=card(el("strong",{},"Estimated due date"),el("div",{class:"bigdate"},dlong(due)),mut("Counted as 280 days from the first day of your last period, adjusted for your cycle length. Few babies arrive exactly on the day. Confirm with your doctor or a scan."))}
+  else{const n=diff(lmp,day()),w=Math.floor(n/7),dd=n%7;form=[field("First day of your last period",d2)];
+    res=card(el("strong",{},"Pregnancy weeks"),n<0||n>300?mut("That date does not look right. Check it."):[el("div",{class:"bigdate"},w+" weeks "+dd+" days"),el("div",{class:"crow"},el("span",{},"Trimester"),el("b",{},w<14?"First":w<28?"Second":"Third")),mut("Counted from your last period. A scan may change it.")])}
+  return [backBtn("explore","Explore"),h1("Calculators"),tabs,card(...form),res,mut(NOTE)]};
+/* ----- Pregnancy mode ----- */
+const CHECK={1:["Book your first checkup with a doctor","Ask your doctor about prenatal vitamins","Avoid alcohol and smoking","Note any medicines you take and ask if they are safe"],2:["Ask about the scans your doctor recommends","Keep up regular checkups","Eat regular meals and stay hydrated","Ask your doctor how to track baby movements"],3:["Pack your hospital bag","Plan how you will get to the hospital","Save your doctor's and hospital's numbers","Ask about signs that mean you should call right away"]};
+views.pregnancy=()=>{const P=S.preg;
+  if(!P){const d=el("input",{type:"date",value:day(-56),max:day(),"aria-label":"First day of last period"}),c2=el("input",{type:"number",min:15,max:60,value:28,"aria-label":"Cycle length"});
+    return [backBtn("explore","Explore"),h1("Pregnancy mode"),mut("Count your weeks, see your trimester and keep a simple checklist. Cycle predictions pause while this is on."),card(field("First day of your last period",d),field("Cycle length (days)",c2),btn("Start pregnancy mode",()=>{const l=d.value||day(-56);S.preg={lmp:l,cyl:Math.max(15,Math.min(60,+c2.value||28)),checks:{}};save();render()},"p big")),mut(NOTE)]}
+  const n=diff(P.lmp,day()),w=Math.floor(n/7),dd=n%7,due=addD(P.lmp,280+(P.cyl-28)),left=diff(day(),due),tri=w<14?1:w<28?2:3,pct=Math.max(0,Math.min(100,n/280*100));
+  return [backBtn("explore","Explore"),h1("Pregnancy"),card(el("div",{class:"bigdate"},"Week "+(w+1)),mut(w+" weeks "+dd+" days · "+["First","Second","Third"][tri-1]+" trimester"),Object.assign(el("div",{class:"bar"},el("u")),{}),
+     el("div",{class:"crow"},el("span",{},"Estimated due date"),el("b",{},dlong(due))),el("div",{class:"crow"},el("span",{},left>=0?"Days to go":"Past due date by"),el("b",{},Math.abs(left)+" days")),left<0?mut("Please talk to your doctor."):null),
+   h2("Checklist for this trimester"),card(...CHECK[tri].map((t,i)=>{const key=tri+"-"+i,b=btn((P.checks[key]?"✓ ":"○ ")+t,()=>{P.checks[key]=!P.checks[key];save();render()},"chip wide");b.setAttribute("aria-pressed",!!P.checks[key]);return b})),
+   mut("Call your doctor straight away for heavy bleeding, severe belly pain, fainting, or if you feel something is wrong. "+NOTE),
+   sure("End pregnancy mode","Tap again to end and delete these details",()=>{S.preg=null;save();go("explore")})]};
+/* ----- Partner sharing ----- */
+const mkStop=()=>sure("Stop sharing my link","Tap again to stop sharing",async()=>{try{await fetch("/api/share/"+S.share.token,{method:"DELETE",headers:{"X-Revoke-Key":S.share.key}})}catch(e){}S.share.token="";S.share.key="";save();render()});
+views.partner=()=>{const c=cyc(),inp=el("input",{placeholder:"First name or nickname (optional)",maxlength:30,value:(S.share&&S.share.name)||"","aria-label":"Your name"}),opt={next:true,day:false};
+  const chip=(k,t)=>{const b=btn(t,()=>{opt[k]=!opt[k];b.setAttribute("aria-pressed",opt[k])},"chip");b.setAttribute("aria-pressed",opt[k]);return b},out=el("div",{role:"status"});
+  const info=()=>{const w=c.w||1,nm=inp.value.trim()||"She",parts=[];
+    if(opt.next&&c.next)parts.push((nm==="She"?"Her":nm+"'s")+" next period is expected around "+dlong(c.next)+" (could be "+nice(addD(c.next,-w))+" to "+nice(addD(c.next,w))+")");
+    if(opt.day&&c.dayN)parts.push("today is cycle day "+c.dayN);return{nm,text:parts.join(", ")+(parts.length?". Sent from PeriodEase.":"")}};
+  const show=(url,text)=>{const wa="https://wa.me/?text="+encodeURIComponent(text+(url?" "+url:"")),box=el("textarea",{readonly:true,rows:3,"aria-label":"Message to share"});box.value=text+(url?" "+url:"");
+    out.replaceChildren(card(el("strong",{},"Ready to share"),box,el("a",{class:"btn p big",href:wa,target:"_blank",rel:"noopener"},"Send on WhatsApp"),btn("Copy message",e=>{const t=e.target;navigator.clipboard?.writeText(box.value).then(()=>t.textContent="Copied",()=>{box.select();t.textContent="Select and copy"})}),mut("Nothing is sent until you press send in your own app."),S.share&&S.share.token?mkStop():null))};
+  const make=btn("Create message",async()=>{const i=info();if(!c.next||!i.text){out.replaceChildren(mut("Log a period first, and tick at least one thing to share."));return}
+    S.share={name:i.nm==="She"?"":i.nm,token:(S.share&&S.share.token)||"",key:(S.share&&S.share.key)||""};
+    if(live){try{const w=c.w||1,body={name:S.share.name,next:opt.next?c.next:undefined,next_from:opt.next?addD(c.next,-w):undefined,next_to:opt.next?addD(c.next,w):undefined,cycle_day:opt.day?c.dayN:undefined},r=await post("/api/share",body);if(r.ok){const j=await r.json();S.share.token=j.token;S.share.key=j.revoke_key;save();show(location.origin+j.url,i.text);return}}catch(e){}}
+    save();show("",i.text)},"p big");
+  const stop=S.share&&S.share.token?mkStop():null;
+  return [backBtn("explore","Explore"),h1("Partner sharing"),mut("Choose exactly what to share. You can stop sharing at any time."),card(inp,el("p",{class:"lbl"},"Share"),el("div",{class:"quick"},chip("next","Next period dates"),chip("day","Today's cycle day")),make),out,stop,mut("Predictions are estimates. Only what you tick is included, and nothing else leaves your phone.")]};
+/* ----- wrappers: back buttons, pregnancy note, privacy card ----- */
+["calendar","places"].forEach(n=>{const b=views[n];if(b)views[n]=(...a)=>{const r=b(...a);return[backBtn("explore","Explore"),...(Array.isArray(r)?r:[r])]}});
+const _cy=views.cycle;views.cycle=()=>{const r=_cy();return S.preg?[r[0],card(el("strong",{},"Pregnancy mode is on"),mut("Cycle predictions are paused."),btn("Open pregnancy",()=>go("pregnancy"),"p")),...r.slice(1)]:r};
+const _me=views.me;views.me=()=>{const n=_me(),priv=card(el("strong",{},"Privacy"),mut(S.anon?"Anonymous mode is on. No email is kept, and your data stays only on this phone. It cannot be restored if you clear the app's data.":"Anonymous mode keeps no email on this phone and no account. Your data stays only on this device."),btn(S.anon?"Turn off anonymous mode":"Turn on anonymous mode",()=>{S.anon=!S.anon;if(S.anon)S.email="";save();render()},S.anon?"":"p"),sure("Delete all my data","Tap again to delete everything",wipeAll));n.splice(2,0,priv,syncCard());return n};
+/* spoken guide: off until the person turns it on; private screens are never read aloud */
+const TTS=self.speechSynthesis&&self.SpeechSynthesisUtterance?self.speechSynthesis:null;
+const womanVoice=()=>{const v=TTS.getVoices().filter(x=>/^en/i.test(x.lang)),f=x=>/female|heera|neerja|veena|raveena|zira|samantha|aria|jenny/i.test(x.name),india=x=>/en[-_]IN/i.test(x.lang);return v.find(x=>india(x)&&f(x))||v.find(india)||v.find(f)||v[0]||null};
+function speak(text){if(!TTS||!S.voice||!text)return;TTS.cancel();const u=new SpeechSynthesisUtterance(text),v=womanVoice();if(v)u.voice=v;u.lang=v?v.lang:"en-IN";u.rate=.92;u.pitch=1.05;TTS.speak(u)}
+function screenWords(){const t=q=>document.querySelector("#app "+q)?.textContent||"";
+  if(locked||document.querySelector(".disguise"))return "";
+  if(!S.started||view==="rescue")return [t("h1"),t(".step h2"),t(".step p")||t("h1 + p")].filter(Boolean).join(". ");
+  if(view==="home")return t("h1")+". "+t(".bubble");
+  if(view==="calm")return "Calm corner. Follow the circle. Breathe in.";
+  if(view==="help"||view==="unexpected")return [...document.querySelectorAll("#app h1,#app h2,#app .card p")].map(x=>x.textContent).join(". ");
+  if(view==="calendar")return "My plans. Tap a date, then tap what you are doing.";
+  if(view==="places")return "Places. Choose your city and area, then tap what you need.";
+  return ""}
+const voiceBtn=el("button",{type:"button",class:"voice"});
+function voiceLabel(){voiceBtn.textContent=S.voice?"🔊 Voice on":"🔇 Voice off";voiceBtn.setAttribute("aria-pressed",!!S.voice)}
+voiceBtn.onclick=()=>{S.voice=!S.voice;save();voiceLabel();if(S.voice){speak.last=screenWords();speak(speak.last||"Voice guide is on.")}else TTS.cancel()};
+if(TTS){voiceLabel();document.body.append(voiceBtn)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)TTS?.cancel()});
+function announce(){voiceBtn.hidden=locked;if(!TTS||!S.voice)return;const w=screenWords();if(w===speak.last)return;speak.last=w;if(w)speak(w);else TTS.cancel()}
 function render(){const app=document.getElementById("app"),nav=document.getElementById("nav");app.textContent="";clearInterval(timer);app.style.animation="none";void app.offsetWidth;if(view!==render.last){app.style.animation="";render.last=view}
   let nodes;
   if(locked){const p=el("input",{type:"password",inputMode:"numeric",autocomplete:"off","aria-label":"PIN"}),m=el("p",{class:"mut"});
     nodes=[h1("Enter PIN"),p,btn("Unlock",async()=>{if(await hash(p.value)===S.pin){locked=false;render()}else m.textContent="Wrong PIN."},"p"),m,
-      mut("Forgot it? You can only delete everything and start again."),sure("Delete all data","Tap again to delete everything",()=>{try{localStorage.removeItem(KEY)}catch(e){}S=fresh();locked=false;go("home")})]}
+      mut("Forgot it? You can only delete everything and start again."),sure("Delete all data","Tap again to delete everything",()=>{signOut();try{localStorage.removeItem(KEY)}catch(e){}S=fresh();locked=false;go("home")})]}
   else if(!S.started){const c=select([["","Skip"],"Regular","Irregular","Not sure"],"");
-    const n=render.slide||0,intro=[["Meet Poppy","Your pocket buddy for period days.","hello"],["Pack before you go","Plans, checklists and reminders for your day.","pack"],["Never stuck","Step-by-step rescue, safe places and a secret code.","chat"]];
+    const n=render.slide||0,intro=[["Ready for your day","Your companion for period days.","hello"],["Pack before you go","Plans, checklists and reminders for your day.","pack"],["Never stuck","Step-by-step rescue, safe places and a secret code.","chat"]];
     if(n<3)nodes=[art(intro[n][2]),h1(intro[n][0]),el("p",{},intro[n][1]),mut("● ".repeat(n+1)+"○ ".repeat(2-n)),btn(n===2?"Get started":"Next",()=>{render.slide=n+1;render()},"p big")];
     else nodes=signin(c)}
   else nodes=views[view]();
   app.append(...nodes.flat(3).filter(Boolean));
   if(!storageOK)app.append(mut("This browser is not saving data, so changes will be lost on reload."));
   nav.hidden=locked||!S.started;nav.textContent="";
-  [["home","home","Home"],["calendar","cal","Plans"],["rescue","sos","Rescue"],["places","pin","Places"],["me","user","Me"]].forEach(([v,i,t])=>nav.append(el("button",{type:"button",class:v==="rescue"?"sos":"",onclick:()=>{if(v==="rescue")spot="";go(v)},"aria-current":view===v?"page":"false"},ic(i),el("span",{},t))));
+  [["home","home","Home"],["cycle","drop","Cycle"],["rescue","sos","Rescue"],["explore","compass","Explore"],["me","user","Me"]].forEach(([v,i,t])=>nav.append(el("button",{type:"button",class:v==="rescue"?"sos":"",onclick:()=>{if(v==="rescue")spot="";go(v)},"aria-current":(view===v||(v==="explore"&&SUB.includes(view)))?"page":"false"},ic(i),el("span",{},t))));
+  announce();
 }
-const splash=el("div",{class:"splash","aria-hidden":"true"});splash.append(hamster(),el("b",{},"PeriodEase"));splash.firstChild.style.width="130px";document.body.append(splash);setTimeout(()=>splash.remove(),1800);
+const splash=el("div",{class:"splash","aria-hidden":"true"});splash.append(guide(),el("b",{},"PeriodEase"));splash.firstChild.style.width="130px";document.body.append(splash);setTimeout(()=>splash.remove(),1800);
 render();
 /* use the backend when there is one; otherwise run as a demo with sample data */
-fetch("/api/facilities").then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(!Array.isArray(d))return;facilities=d;live=true;if(view==="places"||!S.started)render();
+Promise.all([fetch("/api/facilities").then(r=>r.ok?r.json():Promise.reject()),fetch("/api/config").then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,c])=>{if(!Array.isArray(d))return;CFG=c;live=true;if(!S.started)render();
   document.head.append(el("link",{rel:"manifest",href:"/manifest.json"}),el("link",{rel:"apple-touch-icon",href:"/icon-192.png"}));
   if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{})}).catch(()=>{});
 /* reminders show while the app is open */

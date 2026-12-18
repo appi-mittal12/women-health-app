@@ -1,0 +1,9 @@
+# Optional: run the same app in Docker. Database and sign-in are Supabase, so no volume is needed.
+services:
+  periodease:
+    build: .
+    env_file: .env
+    environment:
+      PERIODEASE_ENV: production
+    ports: ["8000:8000"]
+    restart: unless-stopped
