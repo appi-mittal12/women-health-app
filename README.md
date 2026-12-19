@@ -48,5 +48,11 @@ Sign-in itself (sign up, password sign-in, token refresh) talks to Supabase Auth
 - **Privacy**: anonymous mode (no email kept), optional encrypted backup, and "Delete all my data" under Me (also removes the account and backup).
 - Run the tests with `python3 test_app.py`.
 
+## Local Debug Run
+
+Run the following command in terminal:
+
+```flask --app app run --debug --port 500```
+
 ## Production
 See `DEPLOYMENT.md`: Supabase project, then deploy on Vercel.
