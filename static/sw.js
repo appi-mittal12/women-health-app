@@ -1,5 +1,5 @@
 // Keeps the app and its guidance available offline (stories R3.1, R3.3).
-const C = "periodease-v20";
+const C = "periodease-v21";
 self.addEventListener("install", e => e.waitUntil(caches.open(C).then(c => c.add("/"))));
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
